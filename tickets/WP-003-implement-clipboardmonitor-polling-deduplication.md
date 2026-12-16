@@ -4,11 +4,11 @@ type: task
 title: "Implement ClipboardMonitor polling, deduplication, and global HotkeyManager (Shift+Cmd+V)"
 feature: core-engine-and-mvp-shelf
 parent:
-status: todo
+status: in-progress
 model: Gemini 4 Hydrogen (Medium)
 touches: [Sources/WaitPaste/]
-owner:
-branch:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-003-clipboard-monitor-and-hotkey-manager
 pr:
 blocked_on:
 created: 2026-12-16
@@ -32,3 +32,4 @@ Capture clipboard changes reliably in the background and open WaitPaste from any
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-003-clipboard-monitor-and-hotkey-manager.
