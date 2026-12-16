@@ -28,6 +28,7 @@ final class AppController: ObservableObject {
     let preferences = PreferencesWindowController()
     @Published var availableUpdate: ReleaseInfo?
     @Published var updateStatus: String?
+    @Published var isCheckingForUpdates = false
     @Published var clipCount: Int = 0
     @Published var lastActivityAt: Date?
     @Published var lastActivityVerb: String = "copied"
@@ -60,7 +61,9 @@ final class AppController: ObservableObject {
     }
 
     func checkForUpdates(allowAutoInstall: Bool = false) async {
-        updateStatus = "Checking…"
+        isCheckingForUpdates = true
+        updateStatus = "Checking for updates…"
+        defer { isCheckingForUpdates = false }
         do {
             let latest = try await UpdateChecker.fetchLatestRelease()
             if UpdateChecker.isNewer(latest.version, than: currentVersion) {
@@ -76,7 +79,7 @@ final class AppController: ObservableObject {
                 updateStatus = "Up to date (\(currentVersion))"
             }
         } catch {
-            updateStatus = "No published updates yet"
+            updateStatus = "Update check failed"
         }
     }
 
@@ -181,6 +184,16 @@ struct WaitPasteApp: App {
             return nil
         }
         img.size = NSSize(width: 18, height: 18)
+        if controller.isCheckingForUpdates {
+            let tinted = NSImage(size: img.size, flipped: false) { rect in
+                img.draw(in: rect)
+                NSColor(red: 0.30, green: 0.68, blue: 1.0, alpha: 1.0).set()
+                rect.fill(using: .sourceAtop)
+                return true
+            }
+            tinted.isTemplate = false
+            return tinted
+        }
         if controller.availableUpdate != nil {
             let tinted = NSImage(size: img.size, flipped: false) { rect in
                 img.draw(in: rect)
@@ -221,7 +234,9 @@ struct WaitPasteApp: App {
             }
             .keyboardShortcut(",", modifiers: .command)
 
-            if let update = controller.availableUpdate {
+            if controller.isCheckingForUpdates {
+                Text(controller.updateStatus ?? "Checking for updates…")
+            } else if let update = controller.availableUpdate {
                 Button("Install Update (\(update.version)) & Relaunch") {
                     Task { await controller.installAvailableUpdate() }
                 }
