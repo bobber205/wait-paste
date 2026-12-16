@@ -6,6 +6,10 @@ import WaitPasteCore
 @MainActor
 public final class ShelfViewModel: ObservableObject {
     @Published public var items: [ClipItem] = []
+    @Published public var pinboards: [Pinboard] = []
+    @Published public var activePinboardID: String? = nil {
+        didSet { reload() }
+    }
     @Published public var selectedIndex: Int = 0
     @Published public var searchQuery: String = "" {
         didSet { reload() }
@@ -23,6 +27,7 @@ public final class ShelfViewModel: ObservableObject {
 
     public init(store: ClipboardStore) {
         self.store = store
+        try? store.seedDefaultPinboardsIfNeeded()
         reload()
     }
 
@@ -32,12 +37,45 @@ public final class ShelfViewModel: ObservableObject {
     }
 
     public func reload() {
-        items = (try? store.fetch(kind: activeKind, query: searchQuery, sort: sortMode, limit: 100)) ?? []
+        pinboards = (try? store.fetchPinboards()) ?? []
+        items = (try? store.fetch(pinboardID: activePinboardID, kind: activeKind, query: searchQuery, sort: sortMode, limit: 100)) ?? []
         if items.isEmpty {
             selectedIndex = 0
         } else if selectedIndex >= items.count {
             selectedIndex = items.count - 1
         }
+    }
+
+    public func switchPinboard(delta: Int) {
+        let tabs: [String?] = [nil] + pinboards.map { Optional($0.id) }
+        let currentIdx = tabs.firstIndex(where: { $0 == activePinboardID }) ?? 0
+        let nextIdx = (currentIdx + delta + tabs.count) % tabs.count
+        activePinboardID = tabs[nextIdx]
+    }
+
+    public func togglePinSelected() {
+        guard let item = selectedItem else { return }
+        if item.pinboardID != nil {
+            try? store.assignPinboard(itemID: item.id, pinboardID: nil)
+        } else {
+            let target = activePinboardID ?? pinboards.first?.id
+            try? store.assignPinboard(itemID: item.id, pinboardID: target)
+        }
+        reload()
+    }
+
+    public func assignPinboard(itemID: String, pinboardID: String?) {
+        try? store.assignPinboard(itemID: itemID, pinboardID: pinboardID)
+        reload()
+    }
+
+    public func createPinboard(name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let board = Pinboard(name: trimmed, sortOrder: pinboards.count)
+        try? store.createPinboard(board)
+        reload()
+        activePinboardID = board.id
     }
 
     public func moveSelection(by delta: Int) {

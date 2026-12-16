@@ -21,9 +21,9 @@ Let users organize permanent snippets, links, and templates in dedicated Pinboar
 
 
 ## Acceptance criteria
-- [ ] Top tab bar shows `Clipboard` plus user-created Pinboards (seeded with `Snippets` and `Links`).
-- [ ] Supports creating, renaming, reordering Pinboards, pinning with `Cmd+P` or drag-to-tab, and switching with `Cmd+[` / `Cmd+]`.
-- [ ] Pinned items are excluded from history retention pruning.
+- [x] Top tab bar shows `Clipboard` plus user-created Pinboards (seeded with `Snippets` and `Links`).
+- [x] Supports creating, renaming, reordering Pinboards, pinning with `Cmd+P` or drag-to-tab, and switching with `Cmd+[` / `Cmd+]`.
+- [x] Pinned items are excluded from history retention pruning.
 
 ## Verification
 

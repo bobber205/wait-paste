@@ -303,6 +303,42 @@ public final class ClipboardStore: @unchecked Sendable {
         }
     }
 
+    public func fetchPinboards() throws -> [Pinboard] {
+        try withStatement("SELECT id, name, sort_order FROM pinboards ORDER BY sort_order ASC, name ASC;") { stmt in
+            var results: [Pinboard] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                results.append(Pinboard(
+                    id: columnText(stmt, 0) ?? "",
+                    name: columnText(stmt, 1) ?? "",
+                    sortOrder: Int(sqlite3_column_int(stmt, 2))
+                ))
+            }
+            return results
+        }
+    }
+
+    public func seedDefaultPinboardsIfNeeded() throws {
+        let existing = try fetchPinboards()
+        guard existing.isEmpty else { return }
+        try createPinboard(Pinboard(id: "snippets", name: "Snippets", sortOrder: 0))
+        try createPinboard(Pinboard(id: "links", name: "Links", sortOrder: 1))
+    }
+
+    public func renamePinboard(id: String, name: String) throws {
+        try withStatement("UPDATE pinboards SET name = ? WHERE id = ?;") { stmt in
+            bindText(stmt, 1, name)
+            bindText(stmt, 2, id)
+            guard sqlite3_step(stmt) == SQLITE_DONE else { throw ClipboardStoreError.sqlFailed(lastErrorMessage()) }
+        }
+    }
+
+    public func deletePinboard(id: String) throws {
+        try withStatement("DELETE FROM pinboards WHERE id = ?;") { stmt in
+            bindText(stmt, 1, id)
+            guard sqlite3_step(stmt) == SQLITE_DONE else { throw ClipboardStoreError.sqlFailed(lastErrorMessage()) }
+        }
+    }
+
     public func assignPinboard(itemID: String, pinboardID: String?) throws {
         try withStatement("UPDATE items SET pinboard_id = ? WHERE id = ?;") { stmt in
             bindOptionalText(stmt, 1, pinboardID)

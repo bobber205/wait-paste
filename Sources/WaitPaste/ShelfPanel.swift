@@ -111,6 +111,15 @@ public final class ShelfPanelController {
         case 48: // Tab / Shift+Tab -> cycle All / Code / Text / Screenshots
             viewModel.cyclePrimaryKind(reverse: flags.contains(.shift))
             return true
+        case 35 where flags.contains(.command): // Cmd + P -> toggle pin
+            viewModel.togglePinSelected()
+            return true
+        case 33 where flags.contains(.command): // Cmd + [ -> previous pinboard
+            viewModel.switchPinboard(delta: -1)
+            return true
+        case 30 where flags.contains(.command): // Cmd + ] -> next pinboard
+            viewModel.switchPinboard(delta: 1)
+            return true
         case 51 where flags.contains(.command): // Cmd + Delete
             viewModel.deleteSelected()
             return true
