@@ -29,26 +29,30 @@ final class AppController: ObservableObject {
     @Published var availableUpdate: ReleaseInfo?
     @Published var updateStatus: String?
     @Published var clipCount: Int = 0
-    @Published var lastPastedAt: Date?
+    @Published var lastActivityAt: Date?
+    @Published var lastActivityVerb: String = "copied"
     private var hotkeyManager: HotkeyManager?
     private var updateTimer: Timer?
 
     var menuStatusLine: String {
         let noun = clipCount == 1 ? "clip" : "clips"
-        guard let lastPastedAt else {
-            return "\(clipCount) \(noun) · No pastes yet"
+        guard let lastActivityAt else {
+            return "\(clipCount) \(noun) · Empty"
         }
-        let secs = max(0, Int(Date().timeIntervalSince(lastPastedAt)))
+        let secs = max(0, Int(Date().timeIntervalSince(lastActivityAt)))
         let rel: String
         if secs < 60 { rel = "just now" }
         else if secs < 3600 { rel = "\(secs / 60)m ago" }
         else if secs < 86400 { rel = "\(secs / 3600)h ago" }
         else { rel = "\(secs / 86400)d ago" }
-        return "\(clipCount) \(noun) · Last pasted \(rel)"
+        return "\(clipCount) \(noun) · Last \(lastActivityVerb) \(rel)"
     }
 
     func refreshStats() {
         clipCount = (try? store.itemCount()) ?? 0
+        if lastActivityAt == nil {
+            lastActivityAt = try? store.lastUpdatedAt()
+        }
     }
 
     var currentVersion: String {
@@ -99,6 +103,7 @@ final class AppController: ObservableObject {
         self.shelfPanel = ShelfPanelController(viewModel: shelfViewModel)
         self.pasteStack = PasteStackController()
         self.clipCount = (try? store.itemCount()) ?? 0
+        self.lastActivityAt = try? store.lastUpdatedAt()
 
         self.pasteStack.onPasteItem = { [weak self] item in
             guard let self else { return }
@@ -108,7 +113,8 @@ final class AppController: ObservableObject {
                 into: NSWorkspace.shared.frontmostApplication,
                 dismissShelf: {}
             )
-            self.lastPastedAt = Date()
+            self.lastActivityAt = Date()
+            self.lastActivityVerb = "pasted"
         }
 
         self.shelfViewModel.onDismiss = { [weak self] in
@@ -130,10 +136,13 @@ final class AppController: ObservableObject {
                 into: self.shelfPanel.previousApp,
                 dismissShelf: { self.shelfPanel.hide() }
             )
-            self.lastPastedAt = Date()
+            self.lastActivityAt = Date()
+            self.lastActivityVerb = "pasted"
         }
         self.monitor.onCapture = { [weak self] item in
             SoundPlayer.playConfiguredCopySound()
+            self?.lastActivityAt = Date()
+            self?.lastActivityVerb = "copied"
             self?.refreshStats()
             if self?.shelfPanel.isVisible == true {
                 self?.shelfViewModel.reload()

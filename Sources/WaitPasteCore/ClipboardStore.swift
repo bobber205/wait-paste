@@ -302,6 +302,15 @@ public final class ClipboardStore: @unchecked Sendable {
         }
     }
 
+    public func lastUpdatedAt() throws -> Date? {
+        try withStatement("SELECT MAX(updated_at) FROM items;") { stmt in
+            guard sqlite3_step(stmt) == SQLITE_ROW, sqlite3_column_type(stmt, 0) != SQLITE_NULL else {
+                return nil
+            }
+            return Date(timeIntervalSince1970: sqlite3_column_double(stmt, 0))
+        }
+    }
+
     public func recordPaste(id: String, now: Date = Date()) throws {
         try withStatement("UPDATE items SET paste_count = paste_count + 1, updated_at = ? WHERE id = ?;") { stmt in
             sqlite3_bind_double(stmt, 1, now.timeIntervalSince1970)
