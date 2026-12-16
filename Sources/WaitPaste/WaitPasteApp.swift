@@ -11,7 +11,29 @@ final class AppController: ObservableObject {
     let shelfPanel: ShelfPanelController
     let pasteStack: PasteStackController
     let preferences = PreferencesWindowController()
+    @Published var availableUpdate: ReleaseInfo?
+    @Published var updateStatus: String?
     private var hotkeyManager: HotkeyManager?
+
+    var currentVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
+    }
+
+    func checkForUpdates() async {
+        updateStatus = "Checking…"
+        do {
+            let latest = try await UpdateChecker.fetchLatestRelease()
+            if UpdateChecker.isNewer(latest.version, than: currentVersion) {
+                availableUpdate = latest
+                updateStatus = "Update \(latest.version) available"
+            } else {
+                availableUpdate = nil
+                updateStatus = "Up to date (\(currentVersion))"
+            }
+        } catch {
+            updateStatus = "No published updates yet"
+        }
+    }
 
     init() {
         let store = (try? ClipboardStore()) ?? (try! ClipboardStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("WaitPasteFallback")))
@@ -85,6 +107,18 @@ struct WaitPasteApp: App {
                     controller.preferences.show()
                 }
                 .keyboardShortcut(",", modifiers: .command)
+                if let update = controller.availableUpdate {
+                    Button("Download Update (\(update.version)) ↗") {
+                        NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
+                    }
+                } else {
+                    Button("Check for Updates…") {
+                        Task { await controller.checkForUpdates() }
+                    }
+                }
+                if let status = controller.updateStatus {
+                    Text(status).font(.caption2).foregroundStyle(.secondary)
+                }
                 Button("Quit") { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q", modifiers: .command)
             }
