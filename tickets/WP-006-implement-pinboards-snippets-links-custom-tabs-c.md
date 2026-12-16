@@ -4,11 +4,11 @@ type: task
 title: "Implement Pinboards (Snippets, Links, custom tabs, Cmd+P pin, Cmd+[/] switch)"
 feature: rich-cards-pinboards-and-ocr
 parent:
-status: todo
+status: in-progress
 model: Gemini 4 Hydrogen (Medium)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
-owner:
-branch:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-006-pinboards
 pr:
 blocked_on:
 created: 2026-12-16
@@ -33,3 +33,4 @@ Let users organize permanent snippets, links, and templates in dedicated Pinboar
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-006-pinboards.
