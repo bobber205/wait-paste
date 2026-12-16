@@ -21,8 +21,8 @@ Finish user customization and provide a one-step macOS DMG installer.
 
 
 ## Acceptance criteria
-- [ ] Preferences window configures global hotkey, retention limits, ignored apps, shelf edge (bottom/top/left/right), Compact List mode, and Launch at Login (`SMAppService.mainApp`).
-- [ ] `build.sh` and `package-dmg.sh` produce ad-hoc signed `dist/WaitPaste.app` and drag-to-Applications `dist/WaitPaste.dmg`.
+- [x] Preferences window configures global hotkey, retention limits, ignored apps, shelf edge (bottom/top/left/right), Compact List mode, and Launch at Login (`SMAppService.mainApp`).
+- [x] `build.sh` and `package-dmg.sh` produce ad-hoc signed `dist/WaitPaste.app` and drag-to-Applications `dist/WaitPaste.dmg`.
 
 ## Verification
 
