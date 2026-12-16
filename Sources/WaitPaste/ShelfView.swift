@@ -4,10 +4,20 @@ import WaitPasteCore
 
 struct ShelfView: View {
     @ObservedObject var viewModel: ShelfViewModel
+    @AppStorage("shelfEdge") private var shelfEdgeRaw = ShelfEdge.bottom.rawValue
+
+    private var isVertical: Bool {
+        let edge = ShelfEdge(rawValue: shelfEdgeRaw) ?? .bottom
+        return edge == .left || edge == .right
+    }
 
     var body: some View {
         VStack(spacing: 12) {
-            topBar
+            if isVertical {
+                verticalTopBar
+            } else {
+                topBar
+            }
             carousel
         }
         .padding(.horizontal, 18)
@@ -28,9 +38,125 @@ struct ShelfView: View {
         .preferredColorScheme(.dark)
     }
 
+    private var verticalTopBar: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "doc.on.clipboard")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                Text("WaitPaste")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white)
+                Spacer()
+                pasteStackButton
+                preferencesButton
+            }
+            searchField
+            ScrollView(.horizontal, showsIndicators: false) {
+                tabPillBar
+            }
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 12))
+                .foregroundStyle(.white.opacity(0.45))
+            TextField("Search clipboard, OCR text, apps…", text: $viewModel.searchQuery)
+                .textFieldStyle(.plain)
+                .font(.system(size: 12.5))
+                .foregroundStyle(.white)
+            if !viewModel.searchQuery.isEmpty {
+                Button {
+                    viewModel.searchQuery = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.white.opacity(0.45))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+    }
+
+    private var tabPillBar: some View {
+        HStack(spacing: 2) {
+            tabPill(title: "Clipboard", isActive: viewModel.activePinboardID == nil && viewModel.activeKind == nil) {
+                viewModel.activePinboardID = nil
+                viewModel.activeKind = nil
+            }
+            tabPill(title: "Code", isActive: viewModel.activeKind == .code) {
+                viewModel.activePinboardID = nil
+                viewModel.activeKind = .code
+            }
+            tabPill(title: "Text", isActive: viewModel.activeKind == .text) {
+                viewModel.activePinboardID = nil
+                viewModel.activeKind = .text
+            }
+            tabPill(title: "Screenshots", isActive: viewModel.activeKind == .screenshot) {
+                viewModel.activePinboardID = nil
+                viewModel.activeKind = .screenshot
+            }
+            ForEach(viewModel.pinboards) { board in
+                tabPill(title: board.name, isActive: viewModel.activePinboardID == board.id) {
+                    viewModel.activeKind = nil
+                    viewModel.activePinboardID = board.id
+                }
+            }
+        }
+        .padding(3)
+        .background(Color.black.opacity(0.28), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
+    }
+
+    private var pasteStackButton: some View {
+        Button {
+            viewModel.onTogglePasteStack?()
+        } label: {
+            HStack(spacing: 8) {
+                Text("Paste Stack")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.9))
+                Capsule()
+                    .fill(viewModel.isPasteStackActive ? Color.teal : Color.white.opacity(0.2))
+                    .frame(width: 28, height: 16)
+                    .overlay(
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 12, height: 12)
+                            .offset(x: viewModel.isPasteStackActive ? 6 : -6),
+                        alignment: .center
+                    )
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var preferencesButton: some View {
+        Button {
+            viewModel.onOpenPreferences?()
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 13))
+                .foregroundStyle(.white.opacity(0.75))
+                .frame(width: 28, height: 28)
+                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .help("Preferences (⌘,)")
+    }
+
     private var topBar: some View {
         HStack(spacing: 12) {
-            // Left: Brand + Search
             HStack(spacing: 8) {
                 Image(systemName: "doc.on.clipboard")
                     .font(.system(size: 15, weight: .semibold))
@@ -39,102 +165,12 @@ struct ShelfView: View {
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(.white)
             }
-
-            HStack(spacing: 7) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.45))
-                TextField("Search clipboard, OCR text, apps…", text: $viewModel.searchQuery)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(.white)
-                if !viewModel.searchQuery.isEmpty {
-                    Button {
-                        viewModel.searchQuery = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.white.opacity(0.45))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
-            .frame(maxWidth: 250)
-
+            searchField.frame(maxWidth: 250)
             Spacer(minLength: 8)
-
-            // Center: Unified pill bar for Pinboards + Primary Filters (Code / Text / Screenshots)
-            HStack(spacing: 2) {
-                tabPill(title: "Clipboard", isActive: viewModel.activePinboardID == nil && viewModel.activeKind == nil) {
-                    viewModel.activePinboardID = nil
-                    viewModel.activeKind = nil
-                }
-                tabPill(title: "Code", isActive: viewModel.activeKind == .code) {
-                    viewModel.activePinboardID = nil
-                    viewModel.activeKind = .code
-                }
-                tabPill(title: "Text", isActive: viewModel.activeKind == .text) {
-                    viewModel.activePinboardID = nil
-                    viewModel.activeKind = .text
-                }
-                tabPill(title: "Screenshots", isActive: viewModel.activeKind == .screenshot) {
-                    viewModel.activePinboardID = nil
-                    viewModel.activeKind = .screenshot
-                }
-                ForEach(viewModel.pinboards) { board in
-                    tabPill(title: board.name, isActive: viewModel.activePinboardID == board.id) {
-                        viewModel.activeKind = nil
-                        viewModel.activePinboardID = board.id
-                    }
-                }
-            }
-            .padding(3)
-            .background(Color.black.opacity(0.28), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
-
+            tabPillBar
             Spacer(minLength: 8)
-
-            // Right: Paste Stack switch pill + Gear button
-            Button {
-                viewModel.onTogglePasteStack?()
-            } label: {
-                HStack(spacing: 8) {
-                    Text("Paste Stack")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.9))
-                    Capsule()
-                        .fill(viewModel.isPasteStackActive ? Color.teal : Color.white.opacity(0.2))
-                        .frame(width: 28, height: 16)
-                        .overlay(
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 12, height: 12)
-                                .offset(x: viewModel.isPasteStackActive ? 6 : -6),
-                            alignment: .center
-                        )
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                viewModel.onOpenPreferences?()
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.75))
-                    .frame(width: 28, height: 28)
-                    .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .help("Preferences (⌘,)")
+            pasteStackButton
+            preferencesButton
         }
     }
 
@@ -167,76 +203,21 @@ struct ShelfView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(spacing: 14) {
-                            ForEach(Array(viewModel.items.enumerated()), id: \.element.id) { index, item in
-                                ClipCardView(
-                                    item: item,
-                                    index: index,
-                                    isSelected: index == viewModel.selectedIndex,
-                                    image: viewModel.imagePreview(for: item)
-                                )
-                                .id(item.id)
-                                .onTapGesture(count: 2) {
-                                    viewModel.pasteAt(index, plainTextOnly: false)
+                    ScrollView(isVertical ? .vertical : .horizontal, showsIndicators: false) {
+                        Group {
+                            if isVertical {
+                                LazyVStack(spacing: 12) {
+                                    cardList
                                 }
-                                .onTapGesture(count: 1) {
-                                    viewModel.selectedIndex = index
+                                .padding(.vertical, 4)
+                            } else {
+                                LazyHStack(spacing: 14) {
+                                    cardList
                                 }
-                                .contextMenu {
-                                    Button("Paste") { viewModel.pasteAt(index, plainTextOnly: false) }
-                                    Button("Paste as Plain Text") { viewModel.pasteAt(index, plainTextOnly: true) }
-                                    if item.plainText != nil {
-                                        Menu("Transform & Paste (⌥⏎)") {
-                                            ForEach(PasteTransform.allCases) { transform in
-                                                Button(transform.rawValue) {
-                                                    viewModel.selectedIndex = index
-                                                    viewModel.pasteSelected(transform: transform)
-                                                }
-                                            }
-                                        }
-                                    }
-                                    Button("Jump to Context (⌘J)") {
-                                        viewModel.selectedIndex = index
-                                        viewModel.jumpToContext()
-                                    }
-                                    Button("Quick Look (Space)") {
-                                        viewModel.selectedIndex = index
-                                        viewModel.openQuickLook(editing: false)
-                                    }
-                                    if item.plainText != nil {
-                                        Button("Edit (⌘E)") {
-                                            viewModel.selectedIndex = index
-                                            viewModel.openQuickLook(editing: true)
-                                        }
-                                    }
-                                    if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
-                                        Button("Open in Browser") { NSWorkspace.shared.open(url) }
-                                    }
-                                    Divider()
-                                    Menu("Pin to Board") {
-                                        ForEach(viewModel.pinboards) { board in
-                                            Button(board.name) {
-                                                viewModel.assignPinboard(itemID: item.id, pinboardID: board.id)
-                                            }
-                                        }
-                                        if item.pinboardID != nil {
-                                            Divider()
-                                            Button("Unpin") {
-                                                viewModel.assignPinboard(itemID: item.id, pinboardID: nil)
-                                            }
-                                        }
-                                    }
-                                    Divider()
-                                    Button("Delete", role: .destructive) {
-                                        viewModel.selectedIndex = index
-                                        viewModel.deleteSelected()
-                                    }
-                                }
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 2)
                             }
                         }
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 2)
                     }
                     .onChange(of: viewModel.selectedIndex) { _, newIndex in
                         if viewModel.items.indices.contains(newIndex) {
@@ -245,6 +226,76 @@ struct ShelfView: View {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var cardList: some View {
+        ForEach(Array(viewModel.items.enumerated()), id: \.element.id) { index, item in
+            ClipCardView(
+                item: item,
+                index: index,
+                isSelected: index == viewModel.selectedIndex,
+                image: viewModel.imagePreview(for: item),
+                cardWidth: isVertical ? 314 : 266
+            )
+            .id(item.id)
+            .onTapGesture(count: 2) {
+                viewModel.pasteAt(index, plainTextOnly: false)
+            }
+            .onTapGesture(count: 1) {
+                viewModel.selectedIndex = index
+            }
+            .contextMenu {
+                Button("Paste") { viewModel.pasteAt(index, plainTextOnly: false) }
+                Button("Paste as Plain Text") { viewModel.pasteAt(index, plainTextOnly: true) }
+                if item.plainText != nil {
+                    Menu("Transform & Paste (⌥⏎)") {
+                        ForEach(PasteTransform.allCases) { transform in
+                            Button(transform.rawValue) {
+                                viewModel.selectedIndex = index
+                                viewModel.pasteSelected(transform: transform)
+                            }
+                        }
+                    }
+                }
+                Button("Jump to Context (⌘J)") {
+                    viewModel.selectedIndex = index
+                    viewModel.jumpToContext()
+                }
+                Button("Quick Look (Space)") {
+                    viewModel.selectedIndex = index
+                    viewModel.openQuickLook(editing: false)
+                }
+                if item.plainText != nil {
+                    Button("Edit (⌘E)") {
+                        viewModel.selectedIndex = index
+                        viewModel.openQuickLook(editing: true)
+                    }
+                }
+                if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
+                    Button("Open in Browser") { NSWorkspace.shared.open(url) }
+                }
+                Divider()
+                Menu("Pin to Board") {
+                    ForEach(viewModel.pinboards) { board in
+                        Button(board.name) {
+                            viewModel.assignPinboard(itemID: item.id, pinboardID: board.id)
+                        }
+                    }
+                    if item.pinboardID != nil {
+                        Divider()
+                        Button("Unpin") {
+                            viewModel.assignPinboard(itemID: item.id, pinboardID: nil)
+                        }
+                    }
+                }
+                Divider()
+                Button("Delete", role: .destructive) {
+                    viewModel.selectedIndex = index
+                    viewModel.deleteSelected()
                 }
             }
         }
@@ -267,6 +318,7 @@ private struct ClipCardView: View {
     let index: Int
     let isSelected: Bool
     let image: NSImage?
+    let cardWidth: CGFloat
 
     private var headerTitle: String {
         if item.kind == .screenshot { return "Screenshot" }
@@ -332,7 +384,7 @@ private struct ClipCardView: View {
                         Image(nsImage: image)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
-                            .frame(width: 266, height: 134)
+                            .frame(width: cardWidth, height: 134)
                             .clipped()
                         if let ocr = item.ocrText, !ocr.isEmpty {
                             Text("OCR")
@@ -344,7 +396,7 @@ private struct ClipCardView: View {
                                 .padding(8)
                         }
                     }
-                    .frame(width: 266, height: 134)
+                    .frame(width: cardWidth, height: 134)
                     .clipped()
                 } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
                     VStack(alignment: .leading, spacing: 5) {
@@ -380,7 +432,7 @@ private struct ClipCardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
-            .frame(width: 266, height: 134)
+            .frame(width: cardWidth, height: 134)
             .clipped()
             .background(Color(red: 0.10, green: 0.11, blue: 0.14))
 
@@ -403,7 +455,7 @@ private struct ClipCardView: View {
             }
             .padding(.vertical, 9)
         }
-        .frame(width: 266, height: 224)
+        .frame(width: cardWidth, height: 224)
         .background(Color(red: 0.17, green: 0.19, blue: 0.23))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(

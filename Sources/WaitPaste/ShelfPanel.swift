@@ -109,10 +109,10 @@ public final class ShelfPanelController {
         case 53: // Esc
             viewModel.handleEscape()
             return true
-        case 123: // Left arrow
+        case 123, 126: // Left / Up arrow
             viewModel.moveSelection(by: -1)
             return true
-        case 124: // Right arrow
+        case 124, 125: // Right / Down arrow
             viewModel.moveSelection(by: 1)
             return true
         case 36, 76: // Return / Enter
