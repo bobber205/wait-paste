@@ -21,6 +21,17 @@ struct ClassifierAndPrivacyTests {
         )
         #expect(ContentClassifier.classify(shotFile) == .screenshot)
 
+        let slackFrontmostShot = PasteboardSnapshot(
+            hasImage: true,
+            imageUTI: "public.png",
+            imagePixelWidth: 1200,
+            imagePixelHeight: 800,
+            pasteboardTypes: ["public.png", "public.tiff"],
+            sourceAppBundleID: "com.tinyspeck.slackmacgap",
+            sourceAppName: "Slack"
+        )
+        #expect(ContentClassifier.classify(slackFrontmostShot) == .screenshot)
+
         let webImage = PasteboardSnapshot(
             hasImage: true,
             imageUTI: "public.jpeg",

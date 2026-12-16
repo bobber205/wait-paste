@@ -103,16 +103,13 @@ public enum ContentClassifier {
         if snapshot.pasteboardTypes.contains("com.apple.is-screenshot") {
             return true
         }
-        // macOS Cmd+Ctrl+Shift+4 writes public.png / public.tiff with no source URL
+        // macOS Cmd+Ctrl+Shift+4 writes public.png / public.tiff with no source URL or HTML
         if snapshot.imageUTI == "public.png",
            !snapshot.pasteboardTypes.contains("public.url"),
            !snapshot.pasteboardTypes.contains("public.html"),
            let w = snapshot.imagePixelWidth, let h = snapshot.imagePixelHeight,
-           w >= 100, h >= 100 {
-            // Heuristic: PNG copied directly from screen capture tools without HTML/URL context
-            if snapshot.sourceAppBundleID == nil || snapshot.sourceAppBundleID == "com.apple.Preview" {
-                return true
-            }
+           w >= 64, h >= 64 {
+            return true
         }
         return false
     }
