@@ -181,6 +181,16 @@ struct WaitPasteApp: App {
             return nil
         }
         img.size = NSSize(width: 18, height: 18)
+        if controller.availableUpdate != nil {
+            let tinted = NSImage(size: img.size, flipped: false) { rect in
+                img.draw(in: rect)
+                NSColor(red: 0.22, green: 0.92, blue: 0.68, alpha: 1.0).set()
+                rect.fill(using: .sourceAtop)
+                return true
+            }
+            tinted.isTemplate = false
+            return tinted
+        }
         img.isTemplate = true
         return img
     }
