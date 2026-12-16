@@ -172,6 +172,19 @@ struct ShelfView: View {
                                 .contextMenu {
                                     Button("Paste") { viewModel.pasteAt(index, plainTextOnly: false) }
                                     Button("Paste as Plain Text") { viewModel.pasteAt(index, plainTextOnly: true) }
+                                    Button("Quick Look (Space)") {
+                                        viewModel.selectedIndex = index
+                                        viewModel.openQuickLook(editing: false)
+                                    }
+                                    if item.plainText != nil {
+                                        Button("Edit (⌘E)") {
+                                            viewModel.selectedIndex = index
+                                            viewModel.openQuickLook(editing: true)
+                                        }
+                                    }
+                                    if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
+                                        Button("Open in Browser") { NSWorkspace.shared.open(url) }
+                                    }
                                     Divider()
                                     Menu("Pin to Board") {
                                         ForEach(viewModel.pinboards) { board in
@@ -264,15 +277,61 @@ private struct ClipCardView: View {
 
             Group {
                 if let image {
-                    Image(nsImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(maxWidth: .infinity, maxHeight: 130)
-                        .clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                    ZStack(alignment: .bottomTrailing) {
+                        Image(nsImage: image)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(maxWidth: .infinity, maxHeight: 130)
+                            .clipped()
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                        Text("\(Int(image.size.width))×\(Int(image.size.height))")
+                            .font(.system(size: 9, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
+                            .padding(4)
+                    }
+                } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "globe")
+                                .foregroundStyle(.blue)
+                            Text(url.host ?? raw)
+                                .font(.system(size: 13, weight: .semibold))
+                                .lineLimit(1)
+                        }
+                        Text(raw)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(4)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                } else if item.kind == .file {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "doc.fill")
+                                .foregroundStyle(.orange)
+                            Text(item.title ?? "File")
+                                .font(.system(size: 13, weight: .semibold))
+                                .lineLimit(1)
+                        }
+                        Text(item.plainText ?? "")
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(4)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                } else if item.kind == .code {
+                    Text(item.plainText ?? "")
+                        .font(.system(size: 11, design: .monospaced))
+                        .lineLimit(7)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .padding(6)
+                        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
                 } else {
                     Text(item.plainText ?? item.title ?? "")
-                        .font(item.kind == .code ? .system(size: 11, design: .monospaced) : .system(size: 12))
+                        .font(.system(size: 12))
                         .lineLimit(7)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .foregroundStyle(.primary)

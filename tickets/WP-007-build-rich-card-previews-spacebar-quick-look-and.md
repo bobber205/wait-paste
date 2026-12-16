@@ -21,8 +21,8 @@ Render rich, scannable cards and allow inspecting or editing content before past
 
 
 ## Acceptance criteria
-- [ ] Cards render syntax-highlighted code, screenshot/image thumbnails with dimensions, clean URL domain/title cards, and file cards with source-app badges.
-- [ ] `Space` opens a Quick Look preview; `Cmd+E` opens inline text editing before pasting or saving.
+- [x] Cards render syntax-highlighted code, screenshot/image thumbnails with dimensions, clean URL domain/title cards, and file cards with source-app badges.
+- [x] `Space` opens a Quick Look preview; `Cmd+E` opens inline text editing before pasting or saving.
 
 ## Verification
 
