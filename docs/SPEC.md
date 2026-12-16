@@ -5,7 +5,7 @@
 
 Where Paste shines:
 - Visual bottom-edge card shelf instead of a cramped text dropdown.
-- Rich card previews (images, links, colors, code, files) with source-app badges.
+- Rich card previews (images, screenshots, links, code, files) with source-app badges.
 - Pinboards for permanent snippets and templates.
 - Fast keyboard-first navigation (`⇧⌘V`, arrows, `Return`, `⌘1–9`, Spacebar Quick Look).
 - Privacy exclusions for password managers.
@@ -19,9 +19,8 @@ Where **WaitPaste** makes it noticeably nicer:
    - `⌥Return` → Quick-transform menu (trim whitespace, unwrap lines, JSON pretty-print, base64 decode, slugify, extract URLs, wrap in code fence).
 4. **Developer-grade Cards**:
    - Automatic syntax-highlighted code previews (detecting JSON, Swift, TypeScript, Python, SQL, shell, diff).
-   - Color swatches with one-click format toggle (`#HEX`, `rgb()`, `hsl()`, SwiftUI `Color`).
    - Smart URL cards (clean domain + title + one-click "Open" vs "Paste").
-   - Image cards with dimensions, file size, and **built-in macOS Vision OCR** so you can search text *inside* copied screenshots!
+   - Screenshot & image cards with dimensions, file size, and **built-in macOS Vision OCR** so you can search text *inside* copied screenshots.
 5. **Paste Stack (Sequential Multi-Paste)**:
    - Toggle a FIFO/LIFO queue (`⇧⌘C` or pin to stack) to copy 5 things in a row and paste them one by one into a form or spreadsheet.
 6. **Clean, Non-Intrusive Privacy**:
@@ -51,12 +50,12 @@ Where **WaitPaste** makes it noticeably nicer:
   - Appears on the display containing the mouse cursor (or active window).
   - Dismisses on `Esc`, clicking outside, or after pasting.
 - **Card anatomy**:
-  - **Header bar**: Source app icon + app name, relative timestamp (`2m ago`), type badge/accent color (text, code, link, image, color, file), and pin indicator.
-  - **Body**: Rich preview (up to ~6 lines of formatted/highlighted text, scaled image thumbnail, color swatch, or file icon + path).
+  - **Header bar**: Source app icon + app name, relative timestamp (`2m ago`), type badge/accent color (code, text, screenshot, link, image, file), and pin indicator.
+  - **Body**: Rich preview (up to ~6 lines of formatted/highlighted text, scaled screenshot/image thumbnail, or file icon + path).
   - **Footer**: Character/line count, image dimensions, or `⌘1`–`⌘9` quick-paste badge.
 
 ### 2.2 Pinboards (Collections)
-- Top tab bar above the cards: `Clipboard` (chronological history) + user-created Pinboards (e.g., `Snippets`, `Links`, `Brand Colors`, `Email Templates`).
+- Top tab bar above the cards: `Clipboard` (chronological history) + user-created Pinboards (e.g., `Snippets`, `Links`, `Email Templates`).
 - Switch tabs with `⌘[` / `⌘]` or clicking tabs.
 - Pin any card with `⌘P` (or drag onto a tab); reorder pinboards and rename/color-code them.
 - Pinboard items never expire with history retention limits.
@@ -70,7 +69,7 @@ Where **WaitPaste** makes it noticeably nicer:
   - URLs & filenames
   - Custom card titles/notes
 - **One-click & one-key Type Filter Pills** (front and center in the shelf header):
-  - Primary pills: **`All`** (`⌃1`), **`Code`** (`⌃2`), **`Text`** (`⌃3`), **`Screenshots`** (`⌃4`), plus secondary pills (`Images`, `Links`, `Files`, `Colors`).
+  - Primary pills: **`All`** (`⌃1`), **`Code`** (`⌃2`), **`Text`** (`⌃3`), **`Screenshots`** (`⌃4`), plus secondary pills (`Links`, `Images`, `Files`).
   - **Screenshots** are automatically distinguished from general images (via macOS screenshot metadata, source app such as `screencapture` / `CleanShot` / `Preview`, or retina screen dimensions) so screenshots are always one tap or keystroke away.
   - Press `Tab` (or `⇧Tab`) to cycle rapidly through `All → Code → Text → Screenshots`.
   - Inline tokens also work in search: `app:safari`, `type:code`, `type:screenshot`, `in:snippets`.
@@ -122,7 +121,7 @@ wait-paste/
 │   ├── WaitPasteCore/
 │   │   ├── Models.swift          # ClipItem, ClipKind, Pinboard, PasteTransform
 │   │   ├── ClipboardStore.swift  # SQLite + FTS5 + blob storage + retention pruning
-│   │   ├── ContentClassifier.swift # Detects URL, Color, Code, File, Image, Text
+│   │   ├── ContentClassifier.swift # Detects Screenshot, Code, URL, File, Image, Text
 │   │   ├── Transforms.swift      # Plain text, trim, JSON format, code fence, etc.
 │   │   └── PrivacyFilter.swift   # Concealed/transient types & ignored bundle IDs
 │   └── WaitPaste/
@@ -149,7 +148,7 @@ wait-paste/
 
 ### Phase 2 — Rich Cards, Pinboards & Quick Look
 - Pinboard tabs (create, rename, reorder, pin/unpin).
-- Rich previews: syntax-highlighted code, color swatches, image thumbnails, file cards, URL cards.
+- Rich previews: syntax-highlighted code, screenshot/image thumbnails, file cards, URL cards.
 - `Space` Quick Look preview + `⌘E` inline text editing.
 - Background Vision OCR for copied images (indexed in FTS5).
 
