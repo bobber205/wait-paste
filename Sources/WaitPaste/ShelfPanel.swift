@@ -28,6 +28,7 @@ public final class ShelfPanelController {
 
     public func show() {
         previousApp = NSWorkspace.shared.frontmostApplication
+        viewModel.selectedIndex = 0
         viewModel.reload()
 
         let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens.first
