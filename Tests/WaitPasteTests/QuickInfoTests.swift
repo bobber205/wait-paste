@@ -13,7 +13,7 @@ struct QuickInfoTests {
         ]
 
         let addrMatches = QuickInfoStore.matching("addr", in: fields)
-        #expect(addrMatches.map(\.label) == ["Street"])
+        #expect(addrMatches.map(\.label) == ["Street", "ZIP"])
 
         let zipMatches = QuickInfoStore.matching("zip", in: fields)
         #expect(zipMatches.map(\.value) == ["98607"])
