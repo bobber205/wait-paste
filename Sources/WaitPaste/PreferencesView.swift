@@ -37,6 +37,7 @@ struct PreferencesView: View {
     @AppStorage("compactMode") private var compactMode = false
     @AppStorage("copySound") private var copySound = "04-subtle-chime"
     @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-clipboard-spark"
+    @AppStorage("autoInstallUpdates") private var autoInstallUpdates = true
     @AppStorage("retentionDays") private var retentionDays = 30
     @AppStorage("maxItems") private var maxItems = 1000
     @AppStorage("ignoredApps") private var ignoredApps = ""
@@ -98,6 +99,7 @@ struct PreferencesView: View {
                     get: { state.launchAtLogin },
                     set: { state.setLaunchAtLogin($0) }
                 ))
+                Toggle("Automatically install updates", isOn: $autoInstallUpdates)
                 if let err = state.loginError {
                     Text(err).font(.caption).foregroundStyle(.orange)
                 }

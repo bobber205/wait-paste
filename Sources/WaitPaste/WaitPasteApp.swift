@@ -55,19 +55,38 @@ final class AppController: ObservableObject {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
     }
 
-    func checkForUpdates() async {
+    func checkForUpdates(allowAutoInstall: Bool = false) async {
         updateStatus = "Checking…"
         do {
             let latest = try await UpdateChecker.fetchLatestRelease()
             if UpdateChecker.isNewer(latest.version, than: currentVersion) {
                 availableUpdate = latest
                 updateStatus = "Update \(latest.version) available"
+                let autoEnabled = UserDefaults.standard.object(forKey: "autoInstallUpdates") as? Bool ?? true
+                if allowAutoInstall && autoEnabled && Bundle.main.bundlePath.hasSuffix(".app"), let dmgURL = latest.dmgURL {
+                    updateStatus = "Installing \(latest.version)…"
+                    try? await AutoUpdater.downloadAndInstall(from: dmgURL)
+                }
             } else {
                 availableUpdate = nil
                 updateStatus = "Up to date (\(currentVersion))"
             }
         } catch {
             updateStatus = "No published updates yet"
+        }
+    }
+
+    func installAvailableUpdate() async {
+        guard let update = availableUpdate else { return }
+        if let dmgURL = update.dmgURL {
+            updateStatus = "Installing \(update.version)…"
+            do {
+                try await AutoUpdater.downloadAndInstall(from: dmgURL)
+            } catch {
+                NSWorkspace.shared.open(update.htmlURL)
+            }
+        } else {
+            NSWorkspace.shared.open(update.htmlURL)
         }
     }
 
@@ -130,11 +149,11 @@ final class AppController: ObservableObject {
         // Check for updates shortly after launch, then once every hour
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(5))
-            await self?.checkForUpdates()
+            await self?.checkForUpdates(allowAutoInstall: true)
         }
         self.updateTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                await self?.checkForUpdates()
+                await self?.checkForUpdates(allowAutoInstall: true)
             }
         }
     }
@@ -184,12 +203,12 @@ struct WaitPasteApp: App {
             .keyboardShortcut(",", modifiers: .command)
 
             if let update = controller.availableUpdate {
-                Button("Download Update (\(update.version)) ↗") {
-                    NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
+                Button("Install Update (\(update.version)) & Relaunch") {
+                    Task { await controller.installAvailableUpdate() }
                 }
             } else {
                 Button("Check for Updates…") {
-                    Task { await controller.checkForUpdates() }
+                    Task { await controller.checkForUpdates(allowAutoInstall: true) }
                 }
             }
 
