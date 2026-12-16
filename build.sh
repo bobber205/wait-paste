@@ -50,5 +50,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-codesign --force --sign - "$APP"
-echo "Built: $APP"
+SIGN_IDENTITY="-"
+if security find-identity -v -p codesigning 2>/dev/null | grep -q '"WaitPaste Dev"'; then
+    SIGN_IDENTITY="WaitPaste Dev"
+fi
+codesign --force --sign "$SIGN_IDENTITY" "$APP"
+echo "Built: $APP (signed with $SIGN_IDENTITY)"
