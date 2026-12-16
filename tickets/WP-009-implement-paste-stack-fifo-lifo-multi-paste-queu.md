@@ -4,12 +4,12 @@ type: task
 title: Implement Paste Stack (FIFO/LIFO multi-paste queue and floating NEXT HUD pill)
 feature: paste-stack-transforms-and-distribution
 parent:
-status: todo
+status: done
 model: Gemini 4 Neon (Low)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
-owner:
-branch:
-pr:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-009-paste-stack
+pr: "https://github.com/bobber205/wait-paste/pull/9"
 blocked_on:
 created: 2026-12-16
 updated: 2026-12-16
@@ -21,9 +21,9 @@ Enable sequential multi-paste (Paste Stack) so users can copy multiple fields an
 
 
 ## Acceptance criteria
-- [ ] Paste Stack supports FIFO and LIFO modes with a toggleable floating mini-HUD pill showing the numbered queue and highlighted `NEXT · Cmd+V` item.
-- [ ] Pasting pops the next item automatically; HUD includes Clear and Pause controls.
-- [ ] Unit tests cover FIFO/LIFO queue ordering and pop behavior.
+- [x] Paste Stack supports FIFO and LIFO modes with a toggleable floating mini-HUD pill showing the numbered queue and highlighted `NEXT · Cmd+V` item.
+- [x] Pasting pops the next item automatically; HUD includes Clear and Pause controls.
+- [x] Unit tests cover FIFO/LIFO queue ordering and pop behavior.
 
 ## Verification
 
@@ -33,3 +33,5 @@ Enable sequential multi-paste (Paste Stack) so users can copy multiple fields an
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-009-paste-stack.
+- 2026-12-16 (Gemini 4 Neon (Low)) Implemented Paste Stack (FIFO/LIFO queue + floating NEXT HUD pill) with 11/11 passing tests
