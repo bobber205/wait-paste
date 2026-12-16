@@ -4,11 +4,11 @@ type: task
 title: Add background macOS Vision OCR indexing for copied screenshots and images
 feature: rich-cards-pinboards-and-ocr
 parent:
-status: todo
+status: in-progress
 model: Gemini 4 Hydrogen (Medium)
 touches: [Sources/WaitPaste/, Sources/WaitPasteCore/]
-owner:
-branch:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-008-vision-ocr
 pr:
 blocked_on:
 created: 2026-12-16
@@ -32,3 +32,4 @@ Make text inside copied screenshots and images searchable just like regular text
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-008-vision-ocr.
