@@ -152,6 +152,16 @@ public final class ClipboardMonitor: ObservableObject {
         if let item = try? store.insert(draft) {
             lastCaptured = item
             onCapture?(item)
+
+            if let imageData = blobData, (kind == .screenshot || kind == .image) {
+                let itemID = item.id
+                let storeRef = self.store
+                Task {
+                    if let text = await OCRService.recognizeText(from: imageData) {
+                        try? storeRef.updateOCRText(id: itemID, ocrText: text)
+                    }
+                }
+            }
         }
     }
 }

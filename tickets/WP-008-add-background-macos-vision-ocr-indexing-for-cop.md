@@ -21,8 +21,8 @@ Make text inside copied screenshots and images searchable just like regular text
 
 
 ## Acceptance criteria
-- [ ] Background macOS Vision `VNRecognizeTextRequest` extracts text from newly captured screenshots and images.
-- [ ] Extracted OCR text is indexed in SQLite FTS5 so searching words inside a screenshot returns that card.
+- [x] Background macOS Vision `VNRecognizeTextRequest` extracts text from newly captured screenshots and images.
+- [x] Extracted OCR text is indexed in SQLite FTS5 so searching words inside a screenshot returns that card.
 
 ## Verification
 
