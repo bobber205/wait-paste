@@ -4,11 +4,11 @@ type: task
 title: "Build rich card previews, Spacebar Quick Look, and Cmd+E inline text editing"
 feature: rich-cards-pinboards-and-ocr
 parent:
-status: todo
+status: in-progress
 model: Gemini 4 Hydrogen (Medium)
 touches: [Sources/WaitPaste/]
-owner:
-branch:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-007-rich-cards-and-quick-look
 pr:
 blocked_on:
 created: 2026-12-16
@@ -32,3 +32,4 @@ Render rich, scannable cards and allow inspecting or editing content before past
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-007-rich-cards-and-quick-look.
