@@ -4,12 +4,12 @@ type: task
 title: "Build ContentClassifier (Screenshot, Code, URL, File, Image, Text) and PrivacyFilter"
 feature: core-engine-and-mvp-shelf
 parent:
-status: in-progress
+status: done
 model: Gemini 4 Hydrogen (Medium)
 touches: [Sources/WaitPasteCore/, Tests/WaitPasteTests/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-002-content-classifier-and-privacy-filter
-pr:
+pr: "https://github.com/bobber205/wait-paste/pull/2"
 blocked_on:
 created: 2026-12-16
 updated: 2026-12-16
@@ -34,3 +34,4 @@ Accurately classify clipboard items (especially Code, Text, and Screenshots) and
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
 - 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-002-content-classifier-and-privacy-filter.
+- 2026-12-16 (Gemini 4 Neon (Low)) Implemented ContentClassifier (Screenshot/Code/URL/File/Image/Text) and PrivacyFilter with 8/8 passing tests
