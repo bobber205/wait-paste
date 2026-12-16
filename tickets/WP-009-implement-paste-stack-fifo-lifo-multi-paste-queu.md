@@ -4,11 +4,11 @@ type: task
 title: Implement Paste Stack (FIFO/LIFO multi-paste queue and floating NEXT HUD pill)
 feature: paste-stack-transforms-and-distribution
 parent:
-status: todo
+status: in-progress
 model: Gemini 4 Neon (Low)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
-owner:
-branch:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-009-paste-stack
 pr:
 blocked_on:
 created: 2026-12-16
@@ -33,3 +33,4 @@ Enable sequential multi-paste (Paste Stack) so users can copy multiple fields an
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-009-paste-stack.
