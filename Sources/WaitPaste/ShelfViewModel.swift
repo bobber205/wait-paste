@@ -26,6 +26,7 @@ public final class ShelfViewModel: ObservableObject {
     public var onPaste: ((ClipItem, Bool) -> Void)?
     public var onDismiss: (() -> Void)?
     public var onTogglePasteStack: (() -> Void)?
+    public var onOpenPreferences: (() -> Void)?
     @Published public var isPasteStackActive = false
 
     public init(store: ClipboardStore) {

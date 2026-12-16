@@ -77,6 +77,9 @@ final class AppController: ObservableObject {
             self.pasteStack.toggleActive()
             self.shelfViewModel.isPasteStackActive = self.pasteStack.isActive
         }
+        self.shelfViewModel.onOpenPreferences = { [weak self] in
+            self?.preferences.show()
+        }
         self.shelfViewModel.onPaste = { [weak self] item, plainTextOnly in
             guard let self else { return }
             self.pasteService.paste(
