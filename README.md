@@ -38,6 +38,12 @@
 
 ## Install
 
+### Homebrew *(Recommended — no Gatekeeper warning)*
+```sh
+brew install --cask bobber205/tap/wait-paste
+```
+
+### Direct DMG Download
 1. Download the latest DMG: **[WaitPaste.dmg](https://github.com/bobber205/wait-paste/releases/latest/download/WaitPaste.dmg)**
 2. Open `WaitPaste.dmg` and drag **WaitPaste** into **Applications**.
 3. **First launch** *(not App Store notarized)*:

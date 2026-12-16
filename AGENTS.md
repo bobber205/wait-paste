@@ -6,3 +6,4 @@
   2. Commit and push to `main`.
   3. Run `./package-dmg.sh` to build `dist/WaitPaste.dmg` stamped with the new version and git SHA.
   4. Tag `v<version>`, push the tag, and publish a GitHub Release with `dist/WaitPaste.dmg` attached so in-app **Check for Updates…** detects the new version.
+  5. Update `version` and `sha256` in `~/personal/wait-projects/homebrew-tap/Casks/wait-paste.rb` and push to `bobber205/homebrew-tap`.
