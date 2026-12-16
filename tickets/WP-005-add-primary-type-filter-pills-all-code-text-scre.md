@@ -4,11 +4,11 @@ type: task
 title: "Add primary type filter pills (All, Code, Text, Screenshots) and Sort/Group modes"
 feature: rich-cards-pinboards-and-ocr
 parent:
-status: todo
+status: in-progress
 model: Gemini 4 Hydrogen (Medium)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
-owner:
-branch:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-005-type-filter-pills-and-sort-modes
 pr:
 blocked_on:
 created: 2026-12-16
@@ -33,3 +33,4 @@ Make sorting and filtering by Code, Text, and Screenshots effortless without tou
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-005-type-filter-pills-and-sort-modes.
