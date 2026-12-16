@@ -4,12 +4,12 @@ type: task
 title: Add Slack-aware RTF paste formatting when pasting into Slack
 feature: paste-stack-transforms-and-distribution
 parent:
-status: in-progress
+status: done
 model: Gemini 4 Hydrogen (Medium)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/, Tests/WaitPasteTests/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-014-slack-rtf-paste
-pr:
+pr: "https://github.com/bobber205/wait-paste/pull/14"
 blocked_on:
 created: 2026-12-16
 updated: 2026-12-16
@@ -35,3 +35,4 @@ When pasting formatted text, links, or code into Slack, macOS apps often paste b
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
 - 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-014-slack-rtf-paste.
+- 2026-12-16 (Gemini 4 Neon (Low)) Implemented SlackRTFFormatter and Slack-aware PasteService (17/17 passing tests)
