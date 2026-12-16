@@ -148,7 +148,7 @@ public final class PreferencesWindowController {
                 p.isFloatingPanel = true
                 p.level = .floating
                 p.hidesOnDeactivate = false
-                p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .moveToActiveSpace]
+                p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
                 p.contentView = NSHostingView(rootView: PreferencesView())
                 self.panel = p
             }
