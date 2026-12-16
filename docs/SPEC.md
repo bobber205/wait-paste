@@ -35,6 +35,15 @@ Where **WaitPaste** makes it noticeably nicer:
 
 ## 2. Core UX & Interaction Model
 
+### Visual Concept
+
+| App Icon | Bottom Card Shelf |
+| :---: | :---: |
+| <img src="assets/icon.png" alt="WaitPaste App Icon" width="140"> | ![WaitPaste Shelf Mockup](assets/mockup-shelf.png) |
+
+#### Paste Stack HUD
+![WaitPaste Paste Stack HUD Mockup](assets/mockup-paste-stack.png)
+
 ### 2.1 The Shelf (`NSPanel`)
 - **Invocation**: Global hotkey (default `⇧⌘V`, customizable) or menu bar icon click.
 - **Window behavior**:
