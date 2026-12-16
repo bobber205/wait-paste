@@ -111,6 +111,12 @@ public final class ShelfPanelController {
         case 48: // Tab / Shift+Tab -> cycle All / Code / Text / Screenshots
             viewModel.cyclePrimaryKind(reverse: flags.contains(.shift))
             return true
+        case 14 where flags.contains(.command): // Cmd + E -> inline edit
+            viewModel.openQuickLook(editing: true)
+            return true
+        case 49 where flags.isEmpty && !(panel?.firstResponder is NSTextView): // Spacebar -> Quick Look
+            viewModel.openQuickLook(editing: false)
+            return true
         case 35 where flags.contains(.command): // Cmd + P -> toggle pin
             viewModel.togglePinSelected()
             return true

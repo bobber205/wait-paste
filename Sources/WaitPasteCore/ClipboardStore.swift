@@ -286,6 +286,15 @@ public final class ClipboardStore: @unchecked Sendable {
         }
     }
 
+    public func updatePlainText(id: String, plainText: String, now: Date = Date()) throws {
+        try withStatement("UPDATE items SET plain_text = ?, updated_at = ? WHERE id = ?;") { stmt in
+            bindText(stmt, 1, plainText)
+            sqlite3_bind_double(stmt, 2, now.timeIntervalSince1970)
+            bindText(stmt, 3, id)
+            guard sqlite3_step(stmt) == SQLITE_DONE else { throw ClipboardStoreError.sqlFailed(lastErrorMessage()) }
+        }
+    }
+
     public func recordPaste(id: String, now: Date = Date()) throws {
         try withStatement("UPDATE items SET paste_count = paste_count + 1, updated_at = ? WHERE id = ?;") { stmt in
             sqlite3_bind_double(stmt, 1, now.timeIntervalSince1970)

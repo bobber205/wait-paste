@@ -22,6 +22,7 @@ public final class ShelfViewModel: ObservableObject {
     }
 
     public let store: ClipboardStore
+    public let quickLook = QuickLookPanelController()
     public var onPaste: ((ClipItem, Bool) -> Void)?
     public var onDismiss: (() -> Void)?
 
@@ -117,8 +118,30 @@ public final class ShelfViewModel: ObservableObject {
         activeKind = list[index]
     }
 
+    public func openQuickLook(editing: Bool = false) {
+        guard let item = selectedItem else { return }
+        quickLook.show(
+            item: item,
+            image: imagePreview(for: item),
+            startEditing: editing,
+            onSave: { [weak self] newText in
+                guard let self else { return }
+                try? self.store.updatePlainText(id: item.id, plainText: newText)
+                self.reload()
+            },
+            onPaste: { [weak self] editedText, plainOnly in
+                guard let self else { return }
+                var toPaste = item
+                if let editedText { toPaste.plainText = editedText }
+                self.onPaste?(toPaste, plainOnly)
+            }
+        )
+    }
+
     public func handleEscape() {
-        if !searchQuery.isEmpty {
+        if quickLook.isVisible {
+            quickLook.close()
+        } else if !searchQuery.isEmpty {
             searchQuery = ""
         } else if activeKind != nil {
             activeKind = nil
