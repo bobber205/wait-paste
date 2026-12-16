@@ -1,0 +1,99 @@
+import SwiftUI
+import AppKit
+import ServiceManagement
+
+public enum ShelfEdge: String, CaseIterable, Identifiable, Sendable {
+    case bottom = "Bottom"
+    case top = "Top"
+    case left = "Left"
+    case right = "Right"
+
+    public var id: String { rawValue }
+}
+
+@MainActor
+final class PreferencesState: ObservableObject {
+    @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @Published var loginError: String?
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        loginError = nil
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        } catch {
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+            loginError = "Move WaitPaste.app to /Applications to enable Launch at Login."
+        }
+    }
+}
+
+struct PreferencesView: View {
+    @AppStorage("shelfEdge") private var shelfEdgeRaw = ShelfEdge.bottom.rawValue
+    @AppStorage("compactMode") private var compactMode = false
+    @AppStorage("retentionDays") private var retentionDays = 30
+    @AppStorage("maxItems") private var maxItems = 1000
+    @AppStorage("ignoredApps") private var ignoredApps = ""
+    @StateObject private var state = PreferencesState()
+
+    var body: some View {
+        Form {
+            Section("Shelf Layout") {
+                Picker("Dock edge", selection: $shelfEdgeRaw) {
+                    ForEach(ShelfEdge.allCases) { edge in
+                        Text(edge.rawValue).tag(edge.rawValue)
+                    }
+                }
+                Toggle("Compact list mode", isOn: $compactMode)
+            }
+
+            Section("History & Privacy") {
+                Stepper("Keep history: \(retentionDays) days", value: $retentionDays, in: 1...365)
+                Stepper("Max unpinned items: \(maxItems)", value: $maxItems, in: 100...5000, step: 100)
+                TextField("Extra ignored bundle IDs (comma-separated)", text: $ignoredApps)
+                    .textFieldStyle(.roundedBorder)
+            }
+
+            Section("General") {
+                Toggle("Launch at login", isOn: Binding(
+                    get: { state.launchAtLogin },
+                    set: { state.setLaunchAtLogin($0) }
+                ))
+                if let err = state.loginError {
+                    Text(err).font(.caption).foregroundStyle(.orange)
+                }
+                Text("Global Hotkey: ⇧⌘V")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 440, height: 340)
+    }
+}
+
+@MainActor
+public final class PreferencesWindowController {
+    private var window: NSWindow?
+
+    public func show() {
+        if window == nil {
+            let w = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 440, height: 340),
+                styleMask: [.titled, .closable],
+                backing: .buffered,
+                defer: false
+            )
+            w.title = "WaitPaste Preferences"
+            w.contentView = NSHostingView(rootView: PreferencesView())
+            w.center()
+            self.window = w
+        }
+        window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+}

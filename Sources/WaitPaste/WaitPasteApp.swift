@@ -10,6 +10,7 @@ final class AppController: ObservableObject {
     let shelfViewModel: ShelfViewModel
     let shelfPanel: ShelfPanelController
     let pasteStack: PasteStackController
+    let preferences = PreferencesWindowController()
     private var hotkeyManager: HotkeyManager?
 
     init() {
@@ -80,6 +81,10 @@ struct WaitPasteApp: App {
                 Button(controller.monitor.isPaused ? "Resume Monitoring" : "Pause Monitoring") {
                     controller.monitor.setPaused(!controller.monitor.isPaused)
                 }
+                Button("Preferences…") {
+                    controller.preferences.show()
+                }
+                .keyboardShortcut(",", modifiers: .command)
                 Button("Quit") { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q", modifiers: .command)
             }
