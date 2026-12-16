@@ -21,9 +21,9 @@ Add quick text transforms on paste and chronological context jumping from search
 
 
 ## Acceptance criteria
-- [ ] `Opt+Return` opens a transform menu: strip formatting, trim whitespace, unwrap lines, JSON pretty-print, base64 decode, slugify, extract URLs, wrap in code fence.
-- [ ] `Cmd+J` from any search or filtered result jumps to that item's position in the full chronological timeline.
-- [ ] Unit tests cover all text transforms.
+- [x] `Opt+Return` opens a transform menu: strip formatting, trim whitespace, unwrap lines, JSON pretty-print, base64 decode, slugify, extract URLs, wrap in code fence.
+- [x] `Cmd+J` from any search or filtered result jumps to that item's position in the full chronological timeline.
+- [x] Unit tests cover all text transforms.
 
 ## Verification
 

@@ -172,6 +172,20 @@ struct ShelfView: View {
                                 .contextMenu {
                                     Button("Paste") { viewModel.pasteAt(index, plainTextOnly: false) }
                                     Button("Paste as Plain Text") { viewModel.pasteAt(index, plainTextOnly: true) }
+                                    if item.plainText != nil {
+                                        Menu("Transform & Paste (⌥⏎)") {
+                                            ForEach(PasteTransform.allCases) { transform in
+                                                Button(transform.rawValue) {
+                                                    viewModel.selectedIndex = index
+                                                    viewModel.pasteSelected(transform: transform)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Button("Jump to Context (⌘J)") {
+                                        viewModel.selectedIndex = index
+                                        viewModel.jumpToContext()
+                                    }
                                     Button("Quick Look (Space)") {
                                         viewModel.selectedIndex = index
                                         viewModel.openQuickLook(editing: false)
