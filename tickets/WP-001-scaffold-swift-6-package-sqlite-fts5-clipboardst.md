@@ -1,0 +1,35 @@
+---
+id: WP-001
+type: task
+title: "Scaffold Swift 6 package, SQLite FTS5 ClipboardStore, blob storage, and Swift Testing suite"
+feature: core-engine-and-mvp-shelf
+parent:
+status: todo
+model: Gemini 4 Neon (Low)
+touches: [Package.swift, Sources/WaitPasteCore/, Tests/WaitPasteTests/]
+owner:
+branch:
+pr:
+blocked_on:
+created: 2026-12-16
+updated: 2026-12-16
+---
+## Why
+Establish a zero-dependency Swift 6 package with a fast local SQLite + FTS5 database and content-addressed blob store.
+
+## What
+
+
+## Acceptance criteria
+- [ ] `Package.swift` uses `swift-tools-version: 6.0`, `.macOS(.v14)`, `WaitPasteCore`, `WaitPaste`, and `WaitPasteTests` targets.
+- [ ] `ClipboardStore` stores items in SQLite with FTS5 full-text search, deduplication (bumping re-copied items), retention pruning, and SHA-256 blob storage.
+- [ ] `swift test` passes with unit tests covering insert, dedup, FTS5 search, blob round-trip, and retention pruning.
+
+## Verification
+
+
+## Notes
+
+
+## Log
+- 2026-12-16 (Gemini 4 Neon (Low)) Created.

@@ -1,0 +1,34 @@
+---
+id: WP-007
+type: task
+title: "Build rich card previews, Spacebar Quick Look, and Cmd+E inline text editing"
+feature: rich-cards-pinboards-and-ocr
+parent:
+status: todo
+model: Gemini 4 Hydrogen (Medium)
+touches: [Sources/WaitPaste/]
+owner:
+branch:
+pr:
+blocked_on:
+created: 2026-12-16
+updated: 2026-12-16
+---
+## Why
+Render rich, scannable cards and allow inspecting or editing content before pasting.
+
+## What
+
+
+## Acceptance criteria
+- [ ] Cards render syntax-highlighted code, screenshot/image thumbnails with dimensions, clean URL domain/title cards, and file cards with source-app badges.
+- [ ] `Space` opens a Quick Look preview; `Cmd+E` opens inline text editing before pasting or saving.
+
+## Verification
+
+
+## Notes
+
+
+## Log
+- 2026-12-16 (Gemini 4 Neon (Low)) Created.

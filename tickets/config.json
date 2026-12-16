@@ -1,0 +1,7 @@
+{
+  "prefix": "WP",
+  "name": "WaitPaste",
+  "accent": "#4f6ef7",
+  "repo_url": "https://github.com/bobber205/wait-paste",
+  "docs": ["docs/SPEC.md"]
+}
