@@ -42,6 +42,10 @@ public final class PasteService {
             let urls = paths.split(separator: "\n").map { URL(fileURLWithPath: String($0)) as NSURL }
             pasteboard.writeObjects(urls)
         } else if let text = item.plainText {
+            if SlackRTFFormatter.isSlack(bundleID: targetApp?.bundleIdentifier) {
+                let rtf = SlackRTFFormatter.makeRTF(from: text, kind: item.kind)
+                pasteboard.setData(rtf, forType: .rtf)
+            }
             pasteboard.setString(text, forType: .string)
         }
 

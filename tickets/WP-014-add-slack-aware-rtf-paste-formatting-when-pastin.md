@@ -21,10 +21,10 @@ When pasting formatted text, links, or code into Slack, macOS apps often paste b
 
 
 ## Acceptance criteria
-- [ ] `PasteService` detects when the target frontmost application is Slack (`com.tinyspeck.slackmacgap`).
-- [ ] When pasting into Slack, converts/normalizes rich text, links, lists, and code blocks into clean Slack-compatible RTF (`public.rtf`) and plain-text fallback on `NSPasteboard`.
-- [ ] Preserves Shift+Return plain-text override even when pasting into Slack.
-- [ ] Unit tests cover Slack RTF conversion for bold/italic, links, bulleted lists, and code blocks.
+- [x] `PasteService` detects when the target frontmost application is Slack (`com.tinyspeck.slackmacgap`).
+- [x] When pasting into Slack, converts/normalizes rich text, links, lists, and code blocks into clean Slack-compatible RTF (`public.rtf`) and plain-text fallback on `NSPasteboard`.
+- [x] Preserves Shift+Return plain-text override even when pasting into Slack.
+- [x] Unit tests cover Slack RTF conversion for bold/italic, links, bulleted lists, and code blocks.
 
 ## Verification
 
