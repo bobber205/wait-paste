@@ -6,62 +6,40 @@ struct ShelfView: View {
     @ObservedObject var viewModel: ShelfViewModel
 
     var body: some View {
-        VStack(spacing: 8) {
-            pinboardTabBar
-            headerBar
+        VStack(spacing: 10) {
+            topBar
+            filterRow
             carousel
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.ultraThinMaterial)
-    }
-
-    private var pinboardTabBar: some View {
-        HStack(spacing: 6) {
-            pinboardTab(title: "Clipboard", id: nil)
-            ForEach(viewModel.pinboards) { board in
-                pinboardTab(title: board.name, id: board.id)
+        .background(
+            ZStack {
+                VisualEffectBackdrop()
+                Color.black.opacity(0.28)
             }
-            Button {
-                viewModel.createPinboard(name: "Board \(viewModel.pinboards.count + 1)")
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 11, weight: .semibold))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 4)
-                    .background(Color.primary.opacity(0.06), in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .help("New Pinboard")
-            Spacer()
-            Text("⌘[ / ⌘] Tabs · ⌘P Pin")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-        }
-    }
-
-    private func pinboardTab(title: String, id: String?) -> some View {
-        let isActive = viewModel.activePinboardID == id
-        return Button {
-            viewModel.activePinboardID = id
-        } label: {
-            Text(title)
-                .font(.system(size: 12, weight: isActive ? .semibold : .regular))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(
-                    isActive ? Color.primary.opacity(0.16) : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 6)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.22), Color.white.opacity(0.06)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 1
                 )
-        }
-        .buttonStyle(.plain)
+        )
+        .shadow(color: .black.opacity(0.45), radius: 22, y: 10)
     }
 
-    private var headerBar: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 6) {
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 7) {
                 Image(systemName: "magnifyingglass")
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
                 TextField("Search clipboard, OCR text, apps…", text: $viewModel.searchQuery)
                     .textFieldStyle(.plain)
@@ -76,14 +54,52 @@ struct ShelfView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 11)
             .padding(.vertical, 6)
-            .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-            .frame(maxWidth: 260)
+            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+            .frame(maxWidth: 280)
 
-            filterBar
+            HStack(spacing: 4) {
+                pinboardTab(title: "Clipboard", id: nil)
+                ForEach(viewModel.pinboards) { board in
+                    pinboardTab(title: board.name, id: board.id)
+                }
+                Button {
+                    viewModel.createPinboard(name: "Board \(viewModel.pinboards.count + 1)")
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 22, height: 22)
+                        .background(Color.white.opacity(0.07), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .help("New Pinboard")
+            }
 
             Spacer()
+
+            Button {
+                viewModel.onTogglePasteStack?()
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "square.stack.3d.up.fill")
+                        .font(.system(size: 11))
+                    Text("Paste Stack")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(
+                    viewModel.isPasteStackActive
+                        ? LinearGradient(colors: [.mint.opacity(0.85), .blue.opacity(0.85)], startPoint: .leading, endPoint: .trailing)
+                        : LinearGradient(colors: [Color.white.opacity(0.09), Color.white.opacity(0.09)], startPoint: .leading, endPoint: .trailing),
+                    in: Capsule()
+                )
+                .foregroundStyle(viewModel.isPasteStackActive ? .black : .primary)
+            }
+            .buttonStyle(.plain)
 
             Picker("", selection: $viewModel.sortMode) {
                 Text("Recent").tag(ClipSortMode.recent)
@@ -92,26 +108,43 @@ struct ShelfView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 220)
-
-            Text("\(viewModel.items.count)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
+            .frame(width: 210)
         }
     }
 
-    private var filterBar: some View {
-        HStack(spacing: 5) {
+    private var filterRow: some View {
+        HStack(spacing: 6) {
             filterPill("All", shortcut: "⌃1", kind: nil)
             filterPill("Code", shortcut: "⌃2", kind: .code)
             filterPill("Text", shortcut: "⌃3", kind: .text)
             filterPill("Screenshots", shortcut: "⌃4", kind: .screenshot)
-            Divider().frame(height: 14).padding(.horizontal, 2)
+            Divider().frame(height: 12).padding(.horizontal, 3)
             filterPill("Links", shortcut: nil, kind: .url)
             filterPill("Images", shortcut: nil, kind: .image)
             filterPill("Files", shortcut: nil, kind: .file)
+            Spacer()
+            Text("\(viewModel.items.count) items · ⏎ Paste · ⇧⏎ Plain · Space Preview · ⌘E Edit")
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
         }
+    }
+
+    private func pinboardTab(title: String, id: String?) -> some View {
+        let isActive = viewModel.activePinboardID == id
+        return Button {
+            viewModel.activePinboardID = id
+        } label: {
+            Text(title)
+                .font(.system(size: 12, weight: isActive ? .semibold : .medium))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(
+                    isActive ? Color.white.opacity(0.16) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                )
+                .foregroundStyle(isActive ? .primary : .secondary)
+        }
+        .buttonStyle(.plain)
     }
 
     private func filterPill(_ title: String, shortcut: String?, kind: ClipKind?) -> some View {
@@ -121,20 +154,20 @@ struct ShelfView: View {
         } label: {
             HStack(spacing: 4) {
                 Text(title)
-                    .font(.system(size: 11, weight: isActive ? .semibold : .regular))
+                    .font(.system(size: 11, weight: isActive ? .semibold : .medium))
                 if let shortcut {
                     Text(shortcut)
                         .font(.system(size: 9, design: .monospaced))
-                        .opacity(0.65)
+                        .opacity(0.6)
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3.5)
             .background(
-                isActive ? Color.accentColor : Color.primary.opacity(0.07),
+                isActive ? Color.accentColor.opacity(0.9) : Color.white.opacity(0.07),
                 in: Capsule()
             )
-            .foregroundStyle(isActive ? .white : .primary)
+            .foregroundStyle(isActive ? .white : .secondary)
         }
         .buttonStyle(.plain)
     }
@@ -154,7 +187,7 @@ struct ShelfView: View {
             } else {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(spacing: 12) {
+                        LazyHStack(spacing: 14) {
                             ForEach(Array(viewModel.items.enumerated()), id: \.element.id) { index, item in
                                 ClipCardView(
                                     item: item,
@@ -236,158 +269,212 @@ struct ShelfView: View {
     }
 }
 
+private struct VisualEffectBackdrop: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .hudWindow
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
+    }
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
+}
+
 private struct ClipCardView: View {
     let item: ClipItem
     let index: Int
     let isSelected: Bool
     let image: NSImage?
 
-    private var accentColor: Color {
+    private var headerColor: Color {
         switch item.kind {
-        case .code: return .indigo
-        case .screenshot: return .teal
-        case .image: return .purple
-        case .url: return .blue
-        case .file: return .orange
-        case .text: return .gray
+        case .code: return Color(red: 0.30, green: 0.35, blue: 0.85)
+        case .screenshot: return Color(red: 0.10, green: 0.62, blue: 0.58)
+        case .image: return Color(red: 0.56, green: 0.32, blue: 0.82)
+        case .url: return Color(red: 0.15, green: 0.48, blue: 0.90)
+        case .file: return Color(red: 0.86, green: 0.48, blue: 0.15)
+        case .text: return Color(red: 0.32, green: 0.36, blue: 0.42)
         }
     }
 
     private var kindLabel: String {
         switch item.kind {
-        case .code: return "CODE"
-        case .screenshot: return "SCREENSHOT"
-        case .image: return "IMAGE"
-        case .url: return "LINK"
-        case .file: return "FILE"
-        case .text: return "TEXT"
+        case .code: return "Code"
+        case .screenshot: return "Screenshot"
+        case .image: return "Image"
+        case .url: return "Link"
+        case .file: return "File"
+        case .text: return "Text"
         }
     }
 
+    private var sourceAppIcon: NSImage? {
+        guard let bundleID = item.sourceAppBundleID,
+              let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
+            return nil
+        }
+        return NSWorkspace.shared.icon(forFile: url.path)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Text(kindLabel)
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(accentColor, in: Capsule())
-                Text(item.sourceAppName ?? "Clipboard")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+        VStack(alignment: .leading, spacing: 0) {
+            // Colored Paste-style header band
+            HStack(spacing: 7) {
+                if let appIcon = sourceAppIcon {
+                    Image(nsImage: appIcon)
+                        .resizable()
+                        .frame(width: 16, height: 16)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                } else {
+                    Image(systemName: "doc.on.clipboard")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(kindLabel)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                    Text(item.sourceAppName ?? "Clipboard")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.white.opacity(0.78))
+                        .lineLimit(1)
+                }
                 Spacer()
                 if item.pinboardID != nil {
                     Image(systemName: "pin.fill")
-                        .font(.system(size: 9))
-                        .foregroundStyle(.orange)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.yellow)
                 }
                 Text(item.updatedAt, style: .relative)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.8))
                     .lineLimit(1)
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                LinearGradient(
+                    colors: [headerColor, headerColor.opacity(0.82)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
 
-            Group {
-                if let image {
-                    ZStack(alignment: .bottomTrailing) {
-                        Image(nsImage: image)
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(maxWidth: .infinity, maxHeight: 130)
-                            .clipped()
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                        HStack(spacing: 4) {
-                            if let ocr = item.ocrText, !ocr.isEmpty {
-                                Text("OCR")
-                                    .font(.system(size: 8, weight: .bold))
+            // Card body
+            VStack(alignment: .leading, spacing: 8) {
+                Group {
+                    if let image {
+                        ZStack(alignment: .bottomTrailing) {
+                            Image(nsImage: image)
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(maxWidth: .infinity, maxHeight: 132)
+                                .clipped()
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            HStack(spacing: 4) {
+                                if let ocr = item.ocrText, !ocr.isEmpty {
+                                    Text("OCR")
+                                        .font(.system(size: 8, weight: .bold))
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 2)
+                                        .background(.teal.opacity(0.9), in: Capsule())
+                                }
+                                Text("\(Int(image.size.width))×\(Int(image.size.height))")
+                                    .font(.system(size: 9, weight: .medium, design: .monospaced))
                                     .foregroundStyle(.white)
-                                    .padding(.horizontal, 4)
+                                    .padding(.horizontal, 5)
                                     .padding(.vertical, 2)
-                                    .background(.teal.opacity(0.85), in: RoundedRectangle(cornerRadius: 4))
+                                    .background(.black.opacity(0.65), in: Capsule())
                             }
-                            Text("\(Int(image.size.width))×\(Int(image.size.height))")
-                                .font(.system(size: 9, weight: .medium, design: .monospaced))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 2)
-                                .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
+                            .padding(6)
                         }
-                        .padding(4)
-                    }
-                } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "globe")
-                                .foregroundStyle(.blue)
-                            Text(url.host ?? raw)
-                                .font(.system(size: 13, weight: .semibold))
-                                .lineLimit(1)
+                    } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "globe")
+                                    .foregroundStyle(.blue)
+                                Text(url.host ?? raw)
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .lineLimit(1)
+                            }
+                            Text(raw)
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(5)
                         }
-                        Text(raw)
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(4)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                } else if item.kind == .file {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "doc.fill")
-                                .foregroundStyle(.orange)
-                            Text(item.title ?? "File")
-                                .font(.system(size: 13, weight: .semibold))
-                                .lineLimit(1)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    } else if item.kind == .file {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "doc.fill")
+                                    .foregroundStyle(.orange)
+                                Text(item.title ?? "File")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .lineLimit(1)
+                            }
+                            Text(item.plainText ?? "")
+                                .font(.system(size: 10, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(5)
                         }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    } else if item.kind == .code {
                         Text(item.plainText ?? "")
-                            .font(.system(size: 10, design: .monospaced))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(4)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(Color(red: 0.85, green: 0.90, blue: 1.0))
+                            .lineLimit(7)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .padding(8)
+                            .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    } else {
+                        Text(item.plainText ?? item.title ?? "")
+                            .font(.system(size: 12.5))
+                            .lineLimit(7)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .foregroundStyle(.primary)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                } else if item.kind == .code {
-                    Text(item.plainText ?? "")
-                        .font(.system(size: 11, design: .monospaced))
-                        .lineLimit(7)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .padding(6)
-                        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
-                } else {
-                    Text(item.plainText ?? item.title ?? "")
-                        .font(.system(size: 12))
-                        .lineLimit(7)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .foregroundStyle(.primary)
+                }
+
+                Spacer(minLength: 0)
+
+                HStack {
+                    if let text = item.plainText {
+                        Text("\(text.count) chars")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.tertiary)
+                    } else if let image {
+                        Text("\(Int(image.size.width))×\(Int(image.size.height)) px")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.tertiary)
+                    }
+                    Spacer()
+                    if index < 9 {
+                        Text("⌘\(index + 1)")
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    }
                 }
             }
-
-            Spacer(minLength: 0)
-
-            HStack {
-                if let text = item.plainText {
-                    Text("\(text.count) chars")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
-                Spacer()
-                if index < 9 {
-                    Text("⌘\(index + 1)")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
-                        .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
-                }
-            }
+            .padding(12)
         }
-        .padding(12)
-        .frame(width: 240, height: 210)
-        .background(Color(nsColor: .controlBackgroundColor).opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
+        .frame(width: 262, height: 222)
+        .background(Color(nsColor: .windowBackgroundColor).opacity(0.88))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: isSelected ? 2.5 : 1)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(
+                    isSelected ? Color.accentColor : Color.white.opacity(0.12),
+                    lineWidth: isSelected ? 2.5 : 1
+                )
         )
-        .shadow(color: .black.opacity(isSelected ? 0.25 : 0.1), radius: isSelected ? 8 : 3, y: 2)
+        .shadow(
+            color: isSelected ? Color.accentColor.opacity(0.35) : .black.opacity(0.22),
+            radius: isSelected ? 10 : 5,
+            y: isSelected ? 4 : 2
+        )
     }
 }

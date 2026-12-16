@@ -34,18 +34,19 @@ public final class ShelfPanelController {
         let visibleFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
         let edgeRaw = UserDefaults.standard.string(forKey: "shelfEdge") ?? ShelfEdge.bottom.rawValue
         let edge = ShelfEdge(rawValue: edgeRaw) ?? .bottom
-        let shelfThickness: CGFloat = 290
-        let sideWidth: CGFloat = 340
+        let margin: CGFloat = 14
+        let shelfThickness: CGFloat = 326
+        let sideWidth: CGFloat = 350
         let frame: NSRect
         switch edge {
         case .bottom:
-            frame = NSRect(x: visibleFrame.minX, y: visibleFrame.minY, width: visibleFrame.width, height: shelfThickness)
+            frame = NSRect(x: visibleFrame.minX + margin, y: visibleFrame.minY + margin, width: visibleFrame.width - margin * 2, height: shelfThickness)
         case .top:
-            frame = NSRect(x: visibleFrame.minX, y: visibleFrame.maxY - shelfThickness, width: visibleFrame.width, height: shelfThickness)
+            frame = NSRect(x: visibleFrame.minX + margin, y: visibleFrame.maxY - shelfThickness - margin, width: visibleFrame.width - margin * 2, height: shelfThickness)
         case .left:
-            frame = NSRect(x: visibleFrame.minX, y: visibleFrame.minY, width: sideWidth, height: visibleFrame.height)
+            frame = NSRect(x: visibleFrame.minX + margin, y: visibleFrame.minY + margin, width: sideWidth, height: visibleFrame.height - margin * 2)
         case .right:
-            frame = NSRect(x: visibleFrame.maxX - sideWidth, y: visibleFrame.minY, width: sideWidth, height: visibleFrame.height)
+            frame = NSRect(x: visibleFrame.maxX - sideWidth - margin, y: visibleFrame.minY + margin, width: sideWidth, height: visibleFrame.height - margin * 2)
         }
 
         if panel == nil {

@@ -57,6 +57,11 @@ final class AppController: ObservableObject {
         self.shelfViewModel.onDismiss = { [weak self] in
             self?.shelfPanel.hide()
         }
+        self.shelfViewModel.onTogglePasteStack = { [weak self] in
+            guard let self else { return }
+            self.pasteStack.toggleActive()
+            self.shelfViewModel.isPasteStackActive = self.pasteStack.isActive
+        }
         self.shelfViewModel.onPaste = { [weak self] item, plainTextOnly in
             guard let self else { return }
             self.pasteService.paste(

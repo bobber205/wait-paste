@@ -25,6 +25,8 @@ public final class ShelfViewModel: ObservableObject {
     public let quickLook = QuickLookPanelController()
     public var onPaste: ((ClipItem, Bool) -> Void)?
     public var onDismiss: (() -> Void)?
+    public var onTogglePasteStack: (() -> Void)?
+    @Published public var isPasteStackActive = false
 
     public init(store: ClipboardStore) {
         self.store = store
