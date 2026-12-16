@@ -21,10 +21,10 @@ Let users update WaitPaste directly from the menu bar (like Lovely Arlen) withou
 
 
 ## Acceptance criteria
-- [ ] Checks GitHub Releases (or a `version.json` manifest) on launch and via a 'Check for Updates…' menu bar item.
-- [ ] Shows an 'Update available' indicator in the menu bar / shelf when a newer version is published.
-- [ ] Downloads the latest release bundle, verifies it, replaces the running `.app` in `/Applications`, and relaunches cleanly.
-- [ ] Unit tests cover version comparison and release manifest parsing.
+- [x] Checks GitHub Releases (or a `version.json` manifest) on launch and via a 'Check for Updates…' menu bar item.
+- [x] Shows an 'Update available' indicator in the menu bar / shelf when a newer version is published.
+- [x] Downloads the latest release bundle, verifies it, replaces the running `.app` in `/Applications`, and relaunches cleanly.
+- [x] Unit tests cover version comparison and release manifest parsing.
 
 ## Verification
 
