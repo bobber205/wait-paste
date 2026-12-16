@@ -21,8 +21,8 @@ Capture clipboard changes reliably in the background and open WaitPaste from any
 
 
 ## Acceptance criteria
-- [ ] `ClipboardMonitor` observes `NSPasteboard.general.changeCount` (250ms), skips ignored/concealed items, and saves to `ClipboardStore`.
-- [ ] `HotkeyManager` registers a global hotkey (`Shift+Cmd+V` by default) via Carbon `RegisterEventHotKey` without requiring Accessibility permission.
+- [x] `ClipboardMonitor` observes `NSPasteboard.general.changeCount` (250ms), skips ignored/concealed items, and saves to `ClipboardStore`.
+- [x] `HotkeyManager` registers a global hotkey (`Shift+Cmd+V` by default) via Carbon `RegisterEventHotKey` without requiring Accessibility permission.
 
 ## Verification
 
