@@ -36,7 +36,7 @@ struct PreferencesView: View {
     @AppStorage("shelfEdge") private var shelfEdgeRaw = ShelfEdge.bottom.rawValue
     @AppStorage("compactMode") private var compactMode = false
     @AppStorage("copySound") private var copySound = "04-subtle-chime"
-    @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-stacked-cards"
+    @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-clipboard-spark"
     @AppStorage("retentionDays") private var retentionDays = 30
     @AppStorage("maxItems") private var maxItems = 1000
     @AppStorage("ignoredApps") private var ignoredApps = ""
