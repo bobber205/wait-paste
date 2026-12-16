@@ -104,6 +104,17 @@ struct PreferencesView: View {
                 Text("Global Hotkey: ⇧⌘V")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                HStack {
+                    Text(BuildInfo.displayString)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Copy") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(BuildInfo.displayString, forType: .string)
+                    }
+                    .controlSize(.small)
+                }
             }
         }
         .formStyle(.grouped)

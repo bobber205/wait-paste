@@ -2,6 +2,21 @@ import SwiftUI
 import AppKit
 import WaitPasteCore
 
+enum BuildInfo {
+    static var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
+    }
+    static var gitSHA: String {
+        Bundle.main.infoDictionary?["WaitPasteGitSHA"] as? String ?? "dev"
+    }
+    static var buildDate: String {
+        Bundle.main.infoDictionary?["WaitPasteBuildDate"] as? String ?? ""
+    }
+    static var displayString: String {
+        buildDate.isEmpty ? "v\(version) · \(gitSHA)" : "v\(version) · \(gitSHA) · \(buildDate)"
+    }
+}
+
 @MainActor
 final class AppController: ObservableObject {
     let store: ClipboardStore
@@ -140,6 +155,10 @@ struct WaitPasteApp: App {
                 }
                 Button("Quit") { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q", modifiers: .command)
+                Divider()
+                Text(BuildInfo.displayString)
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.tertiary)
             }
             .padding(12)
         } label: {
