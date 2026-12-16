@@ -62,9 +62,28 @@ public final class ShelfViewModel: ObservableObject {
         reload()
     }
 
+    public static let primaryFilterKinds: [ClipKind?] = [nil, .code, .text, .screenshot]
+
+    public func cyclePrimaryKind(reverse: Bool = false) {
+        let list = Self.primaryFilterKinds
+        let currentIdx = list.firstIndex(where: { $0 == activeKind }) ?? 0
+        let nextIdx = reverse
+            ? (currentIdx - 1 + list.count) % list.count
+            : (currentIdx + 1) % list.count
+        activeKind = list[nextIdx]
+    }
+
+    public func selectPrimaryKind(at index: Int) {
+        let list = Self.primaryFilterKinds
+        guard list.indices.contains(index) else { return }
+        activeKind = list[index]
+    }
+
     public func handleEscape() {
         if !searchQuery.isEmpty {
             searchQuery = ""
+        } else if activeKind != nil {
+            activeKind = nil
         } else {
             onDismiss?()
         }

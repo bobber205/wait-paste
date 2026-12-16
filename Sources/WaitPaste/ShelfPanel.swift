@@ -108,11 +108,20 @@ public final class ShelfPanelController {
         case 36, 76: // Return / Enter
             viewModel.pasteSelected(plainTextOnly: flags.contains(.shift))
             return true
+        case 48: // Tab / Shift+Tab -> cycle All / Code / Text / Screenshots
+            viewModel.cyclePrimaryKind(reverse: flags.contains(.shift))
+            return true
         case 51 where flags.contains(.command): // Cmd + Delete
             viewModel.deleteSelected()
             return true
         default:
             break
+        }
+
+        // Ctrl+1 .. Ctrl+4 -> jump to All, Code, Text, Screenshots
+        if flags.contains(.control), let chars = event.charactersIgnoringModifiers, let digit = Int(chars), (1...4).contains(digit) {
+            viewModel.selectPrimaryKind(at: digit - 1)
+            return true
         }
 
         // Cmd+1 .. Cmd+9 instant paste

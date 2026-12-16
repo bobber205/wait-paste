@@ -37,18 +37,64 @@ struct ShelfView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-            .frame(maxWidth: 320)
+            .frame(maxWidth: 260)
+
+            filterBar
 
             Spacer()
 
-            Text("\(viewModel.items.count) items")
+            Picker("", selection: $viewModel.sortMode) {
+                Text("Recent").tag(ClipSortMode.recent)
+                Text("Grouped").tag(ClipSortMode.groupedByType)
+                Text("Most Pasted").tag(ClipSortMode.mostPasted)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(width: 220)
+
+            Text("\(viewModel.items.count)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-
-            Text("⏎ Paste · ⇧⏎ Plain · ⌘1–9 · Esc")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .monospacedDigit()
         }
+    }
+
+    private var filterBar: some View {
+        HStack(spacing: 5) {
+            filterPill("All", shortcut: "⌃1", kind: nil)
+            filterPill("Code", shortcut: "⌃2", kind: .code)
+            filterPill("Text", shortcut: "⌃3", kind: .text)
+            filterPill("Screenshots", shortcut: "⌃4", kind: .screenshot)
+            Divider().frame(height: 14).padding(.horizontal, 2)
+            filterPill("Links", shortcut: nil, kind: .url)
+            filterPill("Images", shortcut: nil, kind: .image)
+            filterPill("Files", shortcut: nil, kind: .file)
+        }
+    }
+
+    private func filterPill(_ title: String, shortcut: String?, kind: ClipKind?) -> some View {
+        let isActive = viewModel.activeKind == kind
+        return Button {
+            viewModel.activeKind = kind
+        } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                    .font(.system(size: 11, weight: isActive ? .semibold : .regular))
+                if let shortcut {
+                    Text(shortcut)
+                        .font(.system(size: 9, design: .monospaced))
+                        .opacity(0.65)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                isActive ? Color.accentColor : Color.primary.opacity(0.07),
+                in: Capsule()
+            )
+            .foregroundStyle(isActive ? .white : .primary)
+        }
+        .buttonStyle(.plain)
     }
 
     private var carousel: some View {
