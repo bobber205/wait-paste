@@ -36,6 +36,7 @@ struct PreferencesView: View {
     @AppStorage("shelfEdge") private var shelfEdgeRaw = ShelfEdge.bottom.rawValue
     @AppStorage("compactMode") private var compactMode = false
     @AppStorage("copySound") private var copySound = "04-subtle-chime"
+    @AppStorage("muteCopySound") private var muteCopySound = false
     @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-clipboard-spark"
     @AppStorage("autoInstallUpdates") private var autoInstallUpdates = true
     @AppStorage("retentionDays") private var retentionDays = 30
@@ -74,16 +75,18 @@ struct PreferencesView: View {
                         Text(opt.label).tag(opt.id)
                     }
                 }
+                Toggle("Mute copy sound", isOn: $muteCopySound)
                 HStack {
                     Picker("Copy sound", selection: $copySound) {
                         ForEach(soundOptions, id: \.id) { opt in
                             Text(opt.label).tag(opt.id)
                         }
                     }
+                    .disabled(muteCopySound)
                     Button("Preview") {
                         SoundPlayer.play(named: copySound)
                     }
-                    .disabled(copySound == "none")
+                    .disabled(muteCopySound || copySound == "none")
                 }
             }
 
