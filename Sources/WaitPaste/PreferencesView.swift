@@ -35,11 +35,19 @@ final class PreferencesState: ObservableObject {
 struct PreferencesView: View {
     @AppStorage("shelfEdge") private var shelfEdgeRaw = ShelfEdge.bottom.rawValue
     @AppStorage("compactMode") private var compactMode = false
-    @AppStorage("copySound") private var copySound = "01-soft-pop"
+    @AppStorage("copySound") private var copySound = "04-subtle-chime"
+    @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-stacked-cards"
     @AppStorage("retentionDays") private var retentionDays = 30
     @AppStorage("maxItems") private var maxItems = 1000
     @AppStorage("ignoredApps") private var ignoredApps = ""
     @StateObject private var state = PreferencesState()
+
+    private let menuBarIconOptions: [(id: String, label: String)] = [
+        ("menubar-stacked-cards", "Stacked Cards"),
+        ("menubar-clipboard-spark", "Clipboard Spark"),
+        ("menubar-paste-layers", "Paste Layers"),
+        ("sf-clipboard", "System Clipboard")
+    ]
 
     private let soundOptions: [(id: String, label: String)] = [
         ("none", "None (Muted)"),
@@ -60,6 +68,11 @@ struct PreferencesView: View {
                     }
                 }
                 Toggle("Compact list mode", isOn: $compactMode)
+                Picker("Menu bar icon", selection: $menuBarIcon) {
+                    ForEach(menuBarIconOptions, id: \.id) { opt in
+                        Text(opt.label).tag(opt.id)
+                    }
+                }
                 HStack {
                     Picker("Copy sound", selection: $copySound) {
                         ForEach(soundOptions, id: \.id) { opt in

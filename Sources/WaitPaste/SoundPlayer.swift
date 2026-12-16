@@ -4,7 +4,7 @@ import AppKit
 @MainActor
 public enum SoundPlayer {
     public static func playConfiguredCopySound() {
-        let name = UserDefaults.standard.string(forKey: "copySound") ?? "01-soft-pop"
+        let name = UserDefaults.standard.string(forKey: "copySound") ?? "04-subtle-chime"
         play(named: name)
     }
 

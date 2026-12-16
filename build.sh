@@ -4,12 +4,17 @@ cd "$(dirname "$0")"
 export CLANG_MODULE_CACHE_PATH="$PWD/.build/clang-cache"
 swift build -c release --scratch-path .build
 APP="$PWD/dist/WaitPaste.app"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Sounds"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Sounds" "$APP/Contents/Resources/MenuBarIcons"
 cp .build/release/WaitPaste "$APP/Contents/MacOS/WaitPaste"
 
 # Bundle copy sounds
 if [ -d "$PWD/docs/sounds" ]; then
     cp "$PWD/docs/sounds/"*.wav "$APP/Contents/Resources/Sounds/"
+fi
+
+# Bundle Nano Banana menu bar template icons
+if [ -d "$PWD/docs/assets/menubar" ]; then
+    cp "$PWD/docs/assets/menubar/"*.png "$APP/Contents/Resources/MenuBarIcons/"
 fi
 
 # Generate AppIcon.icns from Nano Banana icon

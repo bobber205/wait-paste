@@ -89,9 +89,22 @@ final class AppController: ObservableObject {
 @main
 struct WaitPasteApp: App {
     @StateObject private var controller = AppController()
+    @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-stacked-cards"
+
+    private var menuBarNSImage: NSImage? {
+        guard menuBarIcon != "sf-clipboard",
+              let url = Bundle.main.url(forResource: menuBarIcon, withExtension: "png", subdirectory: "MenuBarIcons")
+                ?? Bundle.main.url(forResource: menuBarIcon, withExtension: "png"),
+              let img = NSImage(contentsOf: url) else {
+            return nil
+        }
+        img.size = NSSize(width: 18, height: 18)
+        img.isTemplate = true
+        return img
+    }
 
     var body: some Scene {
-        MenuBarExtra("WaitPaste", systemImage: "doc.on.clipboard") {
+        MenuBarExtra {
             VStack(alignment: .leading, spacing: 8) {
                 Text("WaitPaste").font(.headline)
                 Button("Open Shelf (⇧⌘V)") {
@@ -129,6 +142,12 @@ struct WaitPasteApp: App {
                     .keyboardShortcut("q", modifiers: .command)
             }
             .padding(12)
+        } label: {
+            if let img = menuBarNSImage {
+                Image(nsImage: img)
+            } else {
+                Image(systemName: "doc.on.clipboard")
+            }
         }
         .menuBarExtraStyle(.window)
     }
