@@ -107,6 +107,16 @@ public final class ClipboardMonitor: ObservableObject {
             pixelHeight = rep.pixelsHigh
         }
 
+        if !hasImage {
+            if let html = pasteboard.data(forType: .html), !html.isEmpty {
+                blobData = html
+                blobUTI = "public.html"
+            } else if let rtf = pasteboard.data(forType: .rtf), !rtf.isEmpty {
+                blobData = rtf
+                blobUTI = "public.rtf"
+            }
+        }
+
         let plainText: String? = {
             if !fileURLs.isEmpty {
                 return fileURLs.map(\.path).joined(separator: "\n")
@@ -123,7 +133,7 @@ public final class ClipboardMonitor: ObservableObject {
             plainText: plainText,
             fileURLs: fileURLs,
             hasImage: hasImage,
-            imageUTI: blobUTI,
+            imageUTI: hasImage ? blobUTI : nil,
             imagePixelWidth: pixelWidth,
             imagePixelHeight: pixelHeight,
             pasteboardTypes: types,

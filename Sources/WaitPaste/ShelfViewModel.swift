@@ -172,7 +172,9 @@ public final class ShelfViewModel: ObservableObject {
     }
 
     public func imagePreview(for item: ClipItem) -> NSImage? {
-        guard let hash = item.blobHash, let data = try? store.blobs.read(hash) else { return nil }
+        guard item.blobUTI == "public.png" || item.blobUTI == "public.tiff",
+              let hash = item.blobHash,
+              let data = try? store.blobs.read(hash) else { return nil }
         return NSImage(data: data)
     }
 }

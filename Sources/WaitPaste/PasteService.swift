@@ -29,25 +29,29 @@ public final class PasteService {
 
         if plainTextOnly, let text = item.plainText {
             pasteboard.setString(text, forType: .string)
+        } else if item.kind == .file, let paths = item.plainText {
+            let urls = paths.split(separator: "\n").map { URL(fileURLWithPath: String($0)) as NSURL }
+            pasteboard.writeObjects(urls)
         } else if let blobHash = item.blobHash, let data = try? store.blobs.read(blobHash) {
-            if let nsImage = NSImage(data: data) {
-                pasteboard.writeObjects([nsImage])
-            }
-            if item.blobUTI == "public.png" {
+            switch item.blobUTI {
+            case "public.html":
+                pasteboard.setData(data, forType: .html)
+            case "public.rtf":
+                pasteboard.setData(data, forType: .rtf)
+            case "public.png":
+                if let nsImage = NSImage(data: data) { pasteboard.writeObjects([nsImage]) }
                 pasteboard.setData(data, forType: .png)
-            } else {
+            default:
+                if let nsImage = NSImage(data: data) { pasteboard.writeObjects([nsImage]) }
                 pasteboard.setData(data, forType: .tiff)
             }
             if let text = item.plainText {
                 pasteboard.setString(text, forType: .string)
             }
-        } else if item.kind == .file, let paths = item.plainText {
-            let urls = paths.split(separator: "\n").map { URL(fileURLWithPath: String($0)) as NSURL }
-            pasteboard.writeObjects(urls)
         } else if let text = item.plainText {
             if SlackRTFFormatter.isSlack(bundleID: targetApp?.bundleIdentifier) {
-                let rtf = SlackRTFFormatter.makeRTF(from: text, kind: item.kind)
-                pasteboard.setData(rtf, forType: .rtf)
+                pasteboard.setData(SlackRTFFormatter.makeHTML(from: text, kind: item.kind), forType: .html)
+                pasteboard.setData(SlackRTFFormatter.makeRTF(from: text, kind: item.kind), forType: .rtf)
             }
             pasteboard.setString(text, forType: .string)
         }

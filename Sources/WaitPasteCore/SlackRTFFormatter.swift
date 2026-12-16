@@ -74,4 +74,39 @@ public enum SlackRTFFormatter {
         )
         return escaped
     }
+
+    public static func escapeHTML(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+    }
+
+    public static func makeHTML(from text: String, kind: ClipKind) -> Data {
+        if kind == .code {
+            return Data("<pre><code>\(escapeHTML(text))</code></pre>".utf8)
+        }
+        var html = ""
+        var inList = false
+        for line in text.components(separatedBy: "\n") {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") {
+                if !inList { html += "<ul>"; inList = true }
+                html += "<li>\(formatInlineHTML(String(trimmed.dropFirst(2))))</li>"
+            } else {
+                if inList { html += "</ul>"; inList = false }
+                html += "<p>\(formatInlineHTML(line))</p>"
+            }
+        }
+        if inList { html += "</ul>" }
+        return Data(html.utf8)
+    }
+
+    private static func formatInlineHTML(_ line: String) -> String {
+        var s = escapeHTML(line)
+        s = s.replacingOccurrences(of: #"\*\*([^*]+)\*\*"#, with: "<strong>$1</strong>", options: .regularExpression)
+        s = s.replacingOccurrences(of: #"\*([^*]+)\*"#, with: "<em>$1</em>", options: .regularExpression)
+        s = s.replacingOccurrences(of: #"`([^`]+)`"#, with: "<code>$1</code>", options: .regularExpression)
+        return s
+    }
 }
