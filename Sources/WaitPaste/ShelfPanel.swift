@@ -1,0 +1,131 @@
+import Foundation
+import AppKit
+import SwiftUI
+
+@MainActor
+public final class ShelfPanelController {
+    private let viewModel: ShelfViewModel
+    private var panel: KeyablePanel?
+    private var globalClickMonitor: Any?
+    private var localKeyMonitor: Any?
+    public private(set) var previousApp: NSRunningApplication?
+
+    public var isVisible: Bool {
+        panel?.isVisible ?? false
+    }
+
+    public init(viewModel: ShelfViewModel) {
+        self.viewModel = viewModel
+    }
+
+    public func toggle() {
+        if isVisible {
+            hide()
+        } else {
+            show()
+        }
+    }
+
+    public func show() {
+        previousApp = NSWorkspace.shared.frontmostApplication
+        viewModel.reload()
+
+        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens.first
+        let visibleFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
+        let shelfHeight: CGFloat = 290
+        let frame = NSRect(
+            x: visibleFrame.minX,
+            y: visibleFrame.minY,
+            width: visibleFrame.width,
+            height: shelfHeight
+        )
+
+        if panel == nil {
+            let p = KeyablePanel(
+                contentRect: frame,
+                styleMask: [.borderless, .nonactivatingPanel],
+                backing: .buffered,
+                defer: false
+            )
+            p.isFloatingPanel = true
+            p.level = .floating
+            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+            p.isOpaque = false
+            p.backgroundColor = .clear
+            p.hasShadow = true
+            p.contentView = NSHostingView(rootView: ShelfView(viewModel: viewModel))
+            self.panel = p
+        }
+
+        panel?.setFrame(frame, display: true)
+        panel?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        installMonitors()
+    }
+
+    public func hide() {
+        removeMonitors()
+        panel?.orderOut(nil)
+    }
+
+    private func installMonitors() {
+        removeMonitors()
+        globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.hide()
+            }
+        }
+        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, self.isVisible else { return event }
+            return self.handleKeyDown(event) ? nil : event
+        }
+    }
+
+    private func removeMonitors() {
+        if let globalClickMonitor {
+            NSEvent.removeMonitor(globalClickMonitor)
+            self.globalClickMonitor = nil
+        }
+        if let localKeyMonitor {
+            NSEvent.removeMonitor(localKeyMonitor)
+            self.localKeyMonitor = nil
+        }
+    }
+
+    private func handleKeyDown(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+
+        switch event.keyCode {
+        case 53: // Esc
+            viewModel.handleEscape()
+            return true
+        case 123: // Left arrow
+            viewModel.moveSelection(by: -1)
+            return true
+        case 124: // Right arrow
+            viewModel.moveSelection(by: 1)
+            return true
+        case 36, 76: // Return / Enter
+            viewModel.pasteSelected(plainTextOnly: flags.contains(.shift))
+            return true
+        case 51 where flags.contains(.command): // Cmd + Delete
+            viewModel.deleteSelected()
+            return true
+        default:
+            break
+        }
+
+        // Cmd+1 .. Cmd+9 instant paste
+        if flags.contains(.command), let chars = event.charactersIgnoringModifiers, let digit = Int(chars), (1...9).contains(digit) {
+            viewModel.pasteAt(digit - 1, plainTextOnly: flags.contains(.shift))
+            return true
+        }
+
+        return false
+    }
+}
+
+private final class KeyablePanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+}

@@ -6,16 +6,40 @@ import WaitPasteCore
 final class AppController: ObservableObject {
     let store: ClipboardStore
     let monitor: ClipboardMonitor
+    let pasteService: PasteService
+    let shelfViewModel: ShelfViewModel
+    let shelfPanel: ShelfPanelController
     private var hotkeyManager: HotkeyManager?
-    @Published var hotkeyTriggerCount = 0
 
     init() {
         let store = (try? ClipboardStore()) ?? (try! ClipboardStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("WaitPasteFallback")))
         self.store = store
         self.monitor = ClipboardMonitor(store: store)
+        self.pasteService = PasteService(store: store, monitor: monitor)
+        self.shelfViewModel = ShelfViewModel(store: store)
+        self.shelfPanel = ShelfPanelController(viewModel: shelfViewModel)
+
+        self.shelfViewModel.onDismiss = { [weak self] in
+            self?.shelfPanel.hide()
+        }
+        self.shelfViewModel.onPaste = { [weak self] item, plainTextOnly in
+            guard let self else { return }
+            self.pasteService.paste(
+                item,
+                plainTextOnly: plainTextOnly,
+                into: self.shelfPanel.previousApp,
+                dismissShelf: { self.shelfPanel.hide() }
+            )
+        }
+        self.monitor.onCapture = { [weak self] _ in
+            if self?.shelfPanel.isVisible == true {
+                self?.shelfViewModel.reload()
+            }
+        }
+
         self.monitor.start()
         self.hotkeyManager = HotkeyManager { [weak self] in
-            self?.hotkeyTriggerCount += 1
+            self?.shelfPanel.toggle()
         }
     }
 }
@@ -28,9 +52,9 @@ struct WaitPasteApp: App {
         MenuBarExtra("WaitPaste", systemImage: "doc.on.clipboard") {
             VStack(alignment: .leading, spacing: 8) {
                 Text("WaitPaste").font(.headline)
-                Text("Monitoring clipboard · ⇧⌘V ready")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Button("Open Shelf (⇧⌘V)") {
+                    controller.shelfPanel.toggle()
+                }
                 if let last = controller.monitor.lastCaptured {
                     Text("Last: \(last.kind.rawValue) (\(last.sourceAppName ?? "Unknown"))")
                         .font(.caption2)
