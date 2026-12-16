@@ -9,6 +9,7 @@ final class AppController: ObservableObject {
     let pasteService: PasteService
     let shelfViewModel: ShelfViewModel
     let shelfPanel: ShelfPanelController
+    let pasteStack: PasteStackController
     private var hotkeyManager: HotkeyManager?
 
     init() {
@@ -18,6 +19,17 @@ final class AppController: ObservableObject {
         self.pasteService = PasteService(store: store, monitor: monitor)
         self.shelfViewModel = ShelfViewModel(store: store)
         self.shelfPanel = ShelfPanelController(viewModel: shelfViewModel)
+        self.pasteStack = PasteStackController()
+
+        self.pasteStack.onPasteItem = { [weak self] item in
+            guard let self else { return }
+            self.pasteService.paste(
+                item,
+                plainTextOnly: false,
+                into: NSWorkspace.shared.frontmostApplication,
+                dismissShelf: {}
+            )
+        }
 
         self.shelfViewModel.onDismiss = { [weak self] in
             self?.shelfPanel.hide()
@@ -31,10 +43,11 @@ final class AppController: ObservableObject {
                 dismissShelf: { self.shelfPanel.hide() }
             )
         }
-        self.monitor.onCapture = { [weak self] _ in
+        self.monitor.onCapture = { [weak self] item in
             if self?.shelfPanel.isVisible == true {
                 self?.shelfViewModel.reload()
             }
+            self?.pasteStack.enqueue(item)
         }
 
         self.monitor.start()
@@ -54,6 +67,9 @@ struct WaitPasteApp: App {
                 Text("WaitPaste").font(.headline)
                 Button("Open Shelf (⇧⌘V)") {
                     controller.shelfPanel.toggle()
+                }
+                Button(controller.pasteStack.isActive ? "Close Paste Stack" : "Start Paste Stack") {
+                    controller.pasteStack.toggleActive()
                 }
                 if let last = controller.monitor.lastCaptured {
                     Text("Last: \(last.kind.rawValue) (\(last.sourceAppName ?? "Unknown"))")

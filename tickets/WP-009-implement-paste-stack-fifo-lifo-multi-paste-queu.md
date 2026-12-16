@@ -21,9 +21,9 @@ Enable sequential multi-paste (Paste Stack) so users can copy multiple fields an
 
 
 ## Acceptance criteria
-- [ ] Paste Stack supports FIFO and LIFO modes with a toggleable floating mini-HUD pill showing the numbered queue and highlighted `NEXT · Cmd+V` item.
-- [ ] Pasting pops the next item automatically; HUD includes Clear and Pause controls.
-- [ ] Unit tests cover FIFO/LIFO queue ordering and pop behavior.
+- [x] Paste Stack supports FIFO and LIFO modes with a toggleable floating mini-HUD pill showing the numbered queue and highlighted `NEXT · Cmd+V` item.
+- [x] Pasting pops the next item automatically; HUD includes Clear and Pause controls.
+- [x] Unit tests cover FIFO/LIFO queue ordering and pop behavior.
 
 ## Verification
 
