@@ -131,26 +131,41 @@ struct PreferencesView: View {
 
 @MainActor
 public final class PreferencesWindowController {
-    private var window: NSWindow?
+    private var panel: NSPanel?
 
     public func show() {
-        if window == nil {
-            let w = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 460, height: 390),
-                styleMask: [.titled, .closable],
-                backing: .buffered,
-                defer: false
-            )
-            w.title = "WaitPaste Preferences"
-            w.isReleasedWhenClosed = false
-            w.level = .floating
-            w.collectionBehavior = [.canJoinAllSpaces, .moveToActiveSpace]
-            w.contentView = NSHostingView(rootView: PreferencesView())
-            w.center()
-            self.window = w
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if self.panel == nil {
+                let p = NSPanel(
+                    contentRect: NSRect(x: 0, y: 0, width: 460, height: 400),
+                    styleMask: [.titled, .closable, .utilityWindow],
+                    backing: .buffered,
+                    defer: false
+                )
+                p.title = "WaitPaste Preferences"
+                p.isReleasedWhenClosed = false
+                p.isFloatingPanel = true
+                p.level = .floating
+                p.hidesOnDeactivate = false
+                p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .moveToActiveSpace]
+                p.contentView = NSHostingView(rootView: PreferencesView())
+                self.panel = p
+            }
+
+            if let p = self.panel {
+                let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens.first
+                if let vf = screen?.visibleFrame {
+                    let origin = NSPoint(
+                        x: vf.midX - p.frame.width / 2,
+                        y: vf.midY - p.frame.height / 2
+                    )
+                    p.setFrameOrigin(origin)
+                }
+                NSApp.activate(ignoringOtherApps: true)
+                p.makeKeyAndOrderFront(nil)
+                p.orderFrontRegardless()
+            }
         }
-        NSApp.activate(ignoringOtherApps: true)
-        window?.makeKeyAndOrderFront(nil)
-        window?.orderFrontRegardless()
     }
 }
