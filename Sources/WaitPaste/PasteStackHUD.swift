@@ -45,6 +45,15 @@ public final class PasteStackController: ObservableObject {
         }
     }
 
+    public func paste(item: ClipItem) {
+        stack.remove(id: item.id)
+        onPasteItem?(item)
+        if stack.isEmpty {
+            hideHUD()
+            isActive = false
+        }
+    }
+
     public func clear() {
         stack.clear()
     }
@@ -145,6 +154,10 @@ struct PasteStackHUDView: View {
                                 idx == 0 ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.05),
                                 in: RoundedRectangle(cornerRadius: 8)
                             )
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                controller.paste(item: item)
+                            }
                         }
                     }
                 }

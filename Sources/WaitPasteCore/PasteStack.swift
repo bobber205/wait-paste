@@ -39,6 +39,10 @@ public struct PasteStack: Equatable, Sendable {
         return order == .fifo ? items.removeFirst() : items.removeLast()
     }
 
+    public mutating func remove(id: String) {
+        items.removeAll { $0.id == id }
+    }
+
     public mutating func clear() {
         items.removeAll()
     }
