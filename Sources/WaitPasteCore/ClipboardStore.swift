@@ -295,6 +295,13 @@ public final class ClipboardStore: @unchecked Sendable {
         }
     }
 
+    public func itemCount() throws -> Int {
+        try withStatement("SELECT COUNT(*) FROM items;") { stmt in
+            guard sqlite3_step(stmt) == SQLITE_ROW else { return 0 }
+            return Int(sqlite3_column_int(stmt, 0))
+        }
+    }
+
     public func recordPaste(id: String, now: Date = Date()) throws {
         try withStatement("UPDATE items SET paste_count = paste_count + 1, updated_at = ? WHERE id = ?;") { stmt in
             sqlite3_bind_double(stmt, 1, now.timeIntervalSince1970)

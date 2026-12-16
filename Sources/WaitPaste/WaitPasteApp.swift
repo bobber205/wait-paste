@@ -28,7 +28,27 @@ final class AppController: ObservableObject {
     let preferences = PreferencesWindowController()
     @Published var availableUpdate: ReleaseInfo?
     @Published var updateStatus: String?
+    @Published var clipCount: Int = 0
+    @Published var lastPastedAt: Date?
     private var hotkeyManager: HotkeyManager?
+
+    var menuStatusLine: String {
+        let noun = clipCount == 1 ? "clip" : "clips"
+        guard let lastPastedAt else {
+            return "\(clipCount) \(noun) · No pastes yet"
+        }
+        let secs = max(0, Int(Date().timeIntervalSince(lastPastedAt)))
+        let rel: String
+        if secs < 60 { rel = "just now" }
+        else if secs < 3600 { rel = "\(secs / 60)m ago" }
+        else if secs < 86400 { rel = "\(secs / 3600)h ago" }
+        else { rel = "\(secs / 86400)d ago" }
+        return "\(clipCount) \(noun) · Last pasted \(rel)"
+    }
+
+    func refreshStats() {
+        clipCount = (try? store.itemCount()) ?? 0
+    }
 
     var currentVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
@@ -58,6 +78,7 @@ final class AppController: ObservableObject {
         self.shelfViewModel = ShelfViewModel(store: store)
         self.shelfPanel = ShelfPanelController(viewModel: shelfViewModel)
         self.pasteStack = PasteStackController()
+        self.clipCount = (try? store.itemCount()) ?? 0
 
         self.pasteStack.onPasteItem = { [weak self] item in
             guard let self else { return }
@@ -67,6 +88,7 @@ final class AppController: ObservableObject {
                 into: NSWorkspace.shared.frontmostApplication,
                 dismissShelf: {}
             )
+            self.lastPastedAt = Date()
         }
 
         self.shelfViewModel.onDismiss = { [weak self] in
@@ -88,9 +110,11 @@ final class AppController: ObservableObject {
                 into: self.shelfPanel.previousApp,
                 dismissShelf: { self.shelfPanel.hide() }
             )
+            self.lastPastedAt = Date()
         }
         self.monitor.onCapture = { [weak self] item in
             SoundPlayer.playConfiguredCopySound()
+            self?.refreshStats()
             if self?.shelfPanel.isVisible == true {
                 self?.shelfViewModel.reload()
             }
@@ -123,6 +147,10 @@ struct WaitPasteApp: App {
 
     var body: some Scene {
         MenuBarExtra {
+            Text(controller.menuStatusLine)
+
+            Divider()
+
             Button("Open Shelf") {
                 controller.shelfPanel.toggle()
             }
