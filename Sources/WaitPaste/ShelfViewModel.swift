@@ -89,6 +89,24 @@ public final class ShelfViewModel: ObservableObject {
         onPaste?(item, plainTextOnly)
     }
 
+    public func pasteSelected(transform: PasteTransform) {
+        guard var item = selectedItem, let text = item.plainText else { return }
+        item.plainText = transform.apply(to: text)
+        onPaste?(item, true)
+    }
+
+    public func jumpToContext() {
+        guard let targetID = selectedItem?.id else { return }
+        searchQuery = ""
+        activeKind = nil
+        activePinboardID = nil
+        sortMode = .recent
+        reload()
+        if let idx = items.firstIndex(where: { $0.id == targetID }) {
+            selectedIndex = idx
+        }
+    }
+
     public func pasteAt(_ index: Int, plainTextOnly: Bool = false) {
         guard items.indices.contains(index) else { return }
         selectedIndex = index

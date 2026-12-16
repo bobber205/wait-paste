@@ -106,7 +106,14 @@ public final class ShelfPanelController {
             viewModel.moveSelection(by: 1)
             return true
         case 36, 76: // Return / Enter
-            viewModel.pasteSelected(plainTextOnly: flags.contains(.shift))
+            if flags.contains(.option) {
+                viewModel.pasteSelected(transform: .trimWhitespace)
+            } else {
+                viewModel.pasteSelected(plainTextOnly: flags.contains(.shift))
+            }
+            return true
+        case 38 where flags.contains(.command): // Cmd + J -> Jump to Context
+            viewModel.jumpToContext()
             return true
         case 48: // Tab / Shift+Tab -> cycle All / Code / Text / Screenshots
             viewModel.cyclePrimaryKind(reverse: flags.contains(.shift))
