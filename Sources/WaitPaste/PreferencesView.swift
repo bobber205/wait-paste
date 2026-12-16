@@ -136,17 +136,21 @@ public final class PreferencesWindowController {
     public func show() {
         if window == nil {
             let w = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 440, height: 340),
+                contentRect: NSRect(x: 0, y: 0, width: 460, height: 390),
                 styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false
             )
             w.title = "WaitPaste Preferences"
+            w.isReleasedWhenClosed = false
+            w.level = .floating
+            w.collectionBehavior = [.canJoinAllSpaces, .moveToActiveSpace]
             w.contentView = NSHostingView(rootView: PreferencesView())
             w.center()
             self.window = w
         }
-        window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
     }
 }

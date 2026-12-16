@@ -129,6 +129,7 @@ final class AppController: ObservableObject {
             self.shelfViewModel.isPasteStackActive = self.pasteStack.isActive
         }
         self.shelfViewModel.onOpenPreferences = { [weak self] in
+            self?.shelfPanel.hide()
             self?.preferences.show()
         }
         self.shelfViewModel.onPaste = { [weak self] item, plainTextOnly in
