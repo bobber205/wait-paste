@@ -4,11 +4,11 @@ type: task
 title: Add in-app update checker and one-click update from the menu bar
 feature: paste-stack-transforms-and-distribution
 parent:
-status: todo
+status: in-progress
 model: Gemini 4 Hydrogen (Medium)
 touches: [Sources/WaitPaste/, Sources/WaitPasteCore/, build.sh]
-owner:
-branch:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-012-in-app-updates
 pr:
 blocked_on:
 created: 2026-12-16
@@ -34,3 +34,4 @@ Let users update WaitPaste directly from the menu bar (like Lovely Arlen) withou
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-012-in-app-updates.
