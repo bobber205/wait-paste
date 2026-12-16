@@ -9,7 +9,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bobber205/wait-paste/releases/latest/download/WaitPaste.dmg"><strong>⬇ Download WaitPaste.dmg (macOS 14+)</strong></a>
+  <strong>Best way to install:</strong> <code>brew install --cask bobber205/tap/wait-paste</code>
+</p>
+
+<p align="center">
+  <a href="#install"><strong>🍺 Install with Homebrew (Best)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/bobber205/wait-paste/releases/latest/download/WaitPaste.dmg">Download DMG (macOS 14+)</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/bobber205/wait-paste/releases/latest">Latest Release</a>
   &nbsp;·&nbsp;
@@ -38,9 +44,14 @@
 
 ## Install
 
-### Homebrew *(Recommended — no Gatekeeper warning)*
+### 🍺 Homebrew *(Best Way to Install)*
+**Homebrew is the best and easiest way to install WaitPaste** — one command, no Gatekeeper warning, and effortless updates:
 ```sh
 brew install --cask bobber205/tap/wait-paste
+```
+To update later (or let WaitPaste's built-in hourly auto-updater handle it):
+```sh
+brew upgrade --cask wait-paste
 ```
 
 ### Direct DMG Download
