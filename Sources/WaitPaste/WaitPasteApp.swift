@@ -31,6 +31,7 @@ final class AppController: ObservableObject {
     @Published var clipCount: Int = 0
     @Published var lastPastedAt: Date?
     private var hotkeyManager: HotkeyManager?
+    private var updateTimer: Timer?
 
     var menuStatusLine: String {
         let noun = clipCount == 1 ? "clip" : "clips"
@@ -124,6 +125,17 @@ final class AppController: ObservableObject {
         self.monitor.start()
         self.hotkeyManager = HotkeyManager { [weak self] in
             self?.shelfPanel.toggle()
+        }
+
+        // Check for updates shortly after launch, then once every hour
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            await self?.checkForUpdates()
+        }
+        self.updateTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                await self?.checkForUpdates()
+            }
         }
     }
 }
