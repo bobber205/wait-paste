@@ -4,11 +4,11 @@ type: task
 title: "Build floating ShelfPanel, horizontal card carousel, instant search, and PasteService"
 feature: core-engine-and-mvp-shelf
 parent:
-status: todo
+status: in-progress
 model: Gemini 4 Neon (Low)
 touches: [Sources/WaitPaste/]
-owner:
-branch:
+owner: Gemini 4 Neon (Low)
+branch: ticket/WP-004-shelf-panel-and-paste-service
 pr:
 blocked_on:
 created: 2026-12-16
@@ -33,3 +33,4 @@ Provide the core Paste-style floating bottom card shelf with fast keyboard-drive
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-004-shelf-panel-and-paste-service.
