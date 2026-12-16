@@ -4,8 +4,26 @@ cd "$(dirname "$0")"
 export CLANG_MODULE_CACHE_PATH="$PWD/.build/clang-cache"
 swift build -c release --scratch-path .build
 APP="$PWD/dist/WaitPaste.app"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Sounds"
 cp .build/release/WaitPaste "$APP/Contents/MacOS/WaitPaste"
+
+# Bundle copy sounds
+if [ -d "$PWD/docs/sounds" ]; then
+    cp "$PWD/docs/sounds/"*.wav "$APP/Contents/Resources/Sounds/"
+fi
+
+# Generate AppIcon.icns from Nano Banana icon
+if [ -f "$PWD/docs/assets/icon.png" ]; then
+    ICONSET="$(mktemp -d)/AppIcon.iconset"
+    mkdir -p "$ICONSET"
+    for size in 16 32 128 256 512; do
+        sips -z $size $size "$PWD/docs/assets/icon.png" --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+        double=$((size * 2))
+        sips -z $double $double "$PWD/docs/assets/icon.png" --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+    done
+    iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+fi
+
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -13,6 +31,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>local.alexwait.WaitPaste</string>
 <key>CFBundleName</key><string>WaitPaste</string>
 <key>CFBundleExecutable</key><string>WaitPaste</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundleVersion</key><string>1</string>

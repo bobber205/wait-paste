@@ -35,10 +35,21 @@ final class PreferencesState: ObservableObject {
 struct PreferencesView: View {
     @AppStorage("shelfEdge") private var shelfEdgeRaw = ShelfEdge.bottom.rawValue
     @AppStorage("compactMode") private var compactMode = false
+    @AppStorage("copySound") private var copySound = "01-soft-pop"
     @AppStorage("retentionDays") private var retentionDays = 30
     @AppStorage("maxItems") private var maxItems = 1000
     @AppStorage("ignoredApps") private var ignoredApps = ""
     @StateObject private var state = PreferencesState()
+
+    private let soundOptions: [(id: String, label: String)] = [
+        ("none", "None (Muted)"),
+        ("01-soft-pop", "Soft Pop"),
+        ("02-glass-tick", "Glass Tick"),
+        ("03-water-drop", "Water Drop"),
+        ("04-subtle-chime", "Subtle Chime"),
+        ("05-mech-click", "Mech Click"),
+        ("06-air-whoosh", "Air Whoosh")
+    ]
 
     var body: some View {
         Form {
@@ -49,6 +60,17 @@ struct PreferencesView: View {
                     }
                 }
                 Toggle("Compact list mode", isOn: $compactMode)
+                HStack {
+                    Picker("Copy sound", selection: $copySound) {
+                        ForEach(soundOptions, id: \.id) { opt in
+                            Text(opt.label).tag(opt.id)
+                        }
+                    }
+                    Button("Preview") {
+                        SoundPlayer.play(named: copySound)
+                    }
+                    .disabled(copySound == "none")
+                }
             }
 
             Section("History & Privacy") {

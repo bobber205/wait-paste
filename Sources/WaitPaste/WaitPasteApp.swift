@@ -72,6 +72,7 @@ final class AppController: ObservableObject {
             )
         }
         self.monitor.onCapture = { [weak self] item in
+            SoundPlayer.playConfiguredCopySound()
             if self?.shelfPanel.isVisible == true {
                 self?.shelfViewModel.reload()
             }
