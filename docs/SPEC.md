@@ -61,18 +61,24 @@ Where **WaitPaste** makes it noticeably nicer:
 - Pin any card with `⌘P` (or drag onto a tab); reorder pinboards and rename/color-code them.
 - Pinboard items never expire with history retention limits.
 
-### 2.3 Search & Filtering
+### 2.3 Search, Instant Type Filtering & Sorting
 - Typing anywhere while the shelf is open immediately focuses the search bar (no extra click needed).
 - Powered by **SQLite FTS5** for instant substring & prefix search across:
   - Text & code content
-  - OCR-extracted text from images
+  - OCR-extracted text from images & screenshots
   - Source app name
   - URLs & filenames
   - Custom card titles/notes
-- **Filter chips / syntax**:
-  - Quick filter pills: `All`, `Text`, `Code`, `Images`, `Links`, `Files`, `Colors`.
-  - Inline tokens: `app:safari`, `type:image`, `in:snippets`.
-- **Jump to Context**: From any search result, press `⌘J` to jump to that moment in the chronological timeline to see what else was copied alongside it.
+- **One-click & one-key Type Filter Pills** (front and center in the shelf header):
+  - Primary pills: **`All`** (`⌃1`), **`Code`** (`⌃2`), **`Text`** (`⌃3`), **`Screenshots`** (`⌃4`), plus secondary pills (`Images`, `Links`, `Files`, `Colors`).
+  - **Screenshots** are automatically distinguished from general images (via macOS screenshot metadata, source app such as `screencapture` / `CleanShot` / `Preview`, or retina screen dimensions) so screenshots are always one tap or keystroke away.
+  - Press `Tab` (or `⇧Tab`) to cycle rapidly through `All → Code → Text → Screenshots`.
+  - Inline tokens also work in search: `app:safari`, `type:code`, `type:screenshot`, `in:snippets`.
+- **Sort & Group Modes**:
+  - **Recent** (default chronological timeline)
+  - **Grouped by Type** (buckets cards into **Code**, **Text**, **Screenshots**, and **Other** for fast visual scanning)
+  - **Most Pasted** (surfaces frequently reused snippets)
+- **Jump to Context**: From any search or filtered result, press `⌘J` to jump to that moment in the full chronological timeline to see what else was copied alongside it.
 
 ### 2.4 Keyboard Shortcuts
 | Shortcut | Action |
@@ -87,6 +93,8 @@ Where **WaitPaste** makes it noticeably nicer:
 | `⌘E` | Edit text item before pasting (or save edited copy) |
 | `⌘P` | Pin / move item to a Pinboard |
 | `⌘[` / `⌘]` | Previous / next Pinboard tab |
+| `Tab` / `⇧Tab` | Cycle primary type filters (`All` / `Code` / `Text` / `Screenshots`) |
+| `⌃1` – `⌃4` | Jump directly to `All`, `Code`, `Text`, or `Screenshots` filter |
 | `⌘⌫` | Delete selected item |
 | `Esc` | Clear search (first press) / close shelf (second press) |
 
