@@ -18,13 +18,6 @@ trap 'rm -rf "$STAGE" "$RW_DMG"' EXIT
 
 cp -R "$APP" "$STAGE/WaitPaste.app"
 ln -s /Applications "$STAGE/Applications"
-cat > "$STAGE/Open Privacy & Security.webloc" <<'WEBLOC'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-<key>URL</key><string>x-apple.systempreferences:com.apple.preference.security?General</string>
-</dict></plist>
-WEBLOC
 if [ -f "$BG" ]; then
     mkdir -p "$STAGE/.background"
     cp "$BG" "$STAGE/.background/background.png"
@@ -57,7 +50,6 @@ tell application "Finder"
         end try
         set position of item "WaitPaste.app" of container window to {175, 220}
         set position of item "Applications" of container window to {485, 220}
-        set position of item "Open Privacy & Security.webloc" of container window to {330, 345}
         close
         open
         update without registering applications
