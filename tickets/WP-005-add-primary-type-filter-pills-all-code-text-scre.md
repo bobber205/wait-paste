@@ -21,9 +21,9 @@ Make sorting and filtering by Code, Text, and Screenshots effortless without tou
 
 
 ## Acceptance criteria
-- [ ] Header displays primary filter pills: `All` (`Ctrl+1`), `Code` (`Ctrl+2`), `Text` (`Ctrl+3`), `Screenshots` (`Ctrl+4`), plus `Links`, `Images`, `Files`.
-- [ ] `Tab` / `Shift+Tab` cycles through primary type filters.
-- [ ] Sort/Group toggle supports Recent, Grouped by Type (Code, Text, Screenshots, Other), and Most Pasted.
+- [x] Header displays primary filter pills: `All` (`Ctrl+1`), `Code` (`Ctrl+2`), `Text` (`Ctrl+3`), `Screenshots` (`Ctrl+4`), plus `Links`, `Images`, `Files`.
+- [x] `Tab` / `Shift+Tab` cycles through primary type filters.
+- [x] Sort/Group toggle supports Recent, Grouped by Type (Code, Text, Screenshots, Other), and Most Pasted.
 
 ## Verification
 
