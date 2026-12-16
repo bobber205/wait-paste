@@ -21,9 +21,9 @@ Provide the core Paste-style floating bottom card shelf with fast keyboard-drive
 
 
 ## Acceptance criteria
-- [ ] `ShelfPanel` (`NSPanel`) floats over full-screen Spaces on the active display and dismisses on `Esc` or outside click.
-- [ ] Horizontal card carousel supports `←`/`→` navigation, `Return` (paste), `Shift+Return` (plain text), and `Cmd+1`..`Cmd+9` instant paste.
-- [ ] Typing immediately filters via FTS5 search; `PasteService` writes to pasteboard and simulates `Cmd+V` when Accessibility is granted (with graceful fallback).
+- [x] `ShelfPanel` (`NSPanel`) floats over full-screen Spaces on the active display and dismisses on `Esc` or outside click.
+- [x] Horizontal card carousel supports `←`/`→` navigation, `Return` (paste), `Shift+Return` (plain text), and `Cmd+1`..`Cmd+9` instant paste.
+- [x] Typing immediately filters via FTS5 search; `PasteService` writes to pasteboard and simulates `Cmd+V` when Accessibility is granted (with graceful fallback).
 
 ## Verification
 
