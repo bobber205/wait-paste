@@ -21,9 +21,9 @@ Establish a zero-dependency Swift 6 package with a fast local SQLite + FTS5 data
 
 
 ## Acceptance criteria
-- [ ] `Package.swift` uses `swift-tools-version: 6.0`, `.macOS(.v14)`, `WaitPasteCore`, `WaitPaste`, and `WaitPasteTests` targets.
-- [ ] `ClipboardStore` stores items in SQLite with FTS5 full-text search, deduplication (bumping re-copied items), retention pruning, and SHA-256 blob storage.
-- [ ] `swift test` passes with unit tests covering insert, dedup, FTS5 search, blob round-trip, and retention pruning.
+- [x] `Package.swift` uses `swift-tools-version: 6.0`, `.macOS(.v14)`, `WaitPasteCore`, `WaitPaste`, and `WaitPasteTests` targets.
+- [x] `ClipboardStore` stores items in SQLite with FTS5 full-text search, deduplication (bumping re-copied items), retention pruning, and SHA-256 blob storage.
+- [x] `swift test` passes with unit tests covering insert, dedup, FTS5 search, blob round-trip, and retention pruning.
 
 ## Verification
 
