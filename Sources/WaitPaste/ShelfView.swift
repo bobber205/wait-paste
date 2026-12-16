@@ -235,6 +235,7 @@ struct ShelfView: View {
                                 }
                             }
                         }
+                        .padding(.horizontal, 4)
                         .padding(.vertical, 2)
                     }
                     .onChange(of: viewModel.selectedIndex) { _, newIndex in
@@ -280,6 +281,16 @@ private struct ClipCardView: View {
         return NSWorkspace.shared.icon(forFile: url.path)
     }
 
+    private static func shortRelativeTime(_ date: Date) -> String {
+        let secs = max(0, Int(Date().timeIntervalSince(date)))
+        if secs < 60 { return "just now" }
+        let mins = secs / 60
+        if mins < 60 { return "\(mins)m ago" }
+        let hours = mins / 60
+        if hours < 24 { return "\(hours)h ago" }
+        return "\(hours / 24)d ago"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Clean dark header: [App Icon] Name · 2m ago
@@ -300,7 +311,7 @@ private struct ClipCardView: View {
                     .lineLimit(1)
                 Text("·")
                     .foregroundStyle(.white.opacity(0.4))
-                Text(item.updatedAt, style: .relative)
+                Text(Self.shortRelativeTime(item.updatedAt))
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.5))
                     .lineLimit(1)
@@ -321,7 +332,7 @@ private struct ClipCardView: View {
                         Image(nsImage: image)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .frame(width: 266, height: 134)
                             .clipped()
                         if let ocr = item.ocrText, !ocr.isEmpty {
                             Text("OCR")
@@ -333,6 +344,8 @@ private struct ClipCardView: View {
                                 .padding(8)
                         }
                     }
+                    .frame(width: 266, height: 134)
+                    .clipped()
                 } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 5) {
@@ -367,8 +380,8 @@ private struct ClipCardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 134)
+            .frame(width: 266, height: 134)
+            .clipped()
             .background(Color(red: 0.10, green: 0.11, blue: 0.14))
 
             // Centered ⌘1–⌘9 keycap footer
