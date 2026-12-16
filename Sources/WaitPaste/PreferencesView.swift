@@ -100,6 +100,11 @@ struct PreferencesView: View {
                     set: { state.setLaunchAtLogin($0) }
                 ))
                 Toggle("Automatically install updates", isOn: $autoInstallUpdates)
+                Button("Open Accessibility Settings…") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
                 if let err = state.loginError {
                     Text(err).font(.caption).foregroundStyle(.orange)
                 }
