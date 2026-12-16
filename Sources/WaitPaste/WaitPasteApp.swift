@@ -123,47 +123,44 @@ struct WaitPasteApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("WaitPaste").font(.headline)
-                Button("Open Shelf (⇧⌘V)") {
-                    controller.shelfPanel.toggle()
-                }
-                Button(controller.pasteStack.isActive ? "Close Paste Stack" : "Start Paste Stack") {
-                    controller.pasteStack.toggleActive()
-                }
-                if let last = controller.monitor.lastCaptured {
-                    Text("Last: \(last.kind.rawValue) (\(last.sourceAppName ?? "Unknown"))")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                Divider()
-                Button(controller.monitor.isPaused ? "Resume Monitoring" : "Pause Monitoring") {
-                    controller.monitor.setPaused(!controller.monitor.isPaused)
-                }
-                Button("Preferences…") {
-                    controller.preferences.show()
-                }
-                .keyboardShortcut(",", modifiers: .command)
-                if let update = controller.availableUpdate {
-                    Button("Download Update (\(update.version)) ↗") {
-                        NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
-                    }
-                } else {
-                    Button("Check for Updates…") {
-                        Task { await controller.checkForUpdates() }
-                    }
-                }
-                if let status = controller.updateStatus {
-                    Text(status).font(.caption2).foregroundStyle(.secondary)
-                }
-                Button("Quit") { NSApplication.shared.terminate(nil) }
-                    .keyboardShortcut("q", modifiers: .command)
-                Divider()
-                Text(BuildInfo.displayString)
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(.tertiary)
+            Button("Open Shelf") {
+                controller.shelfPanel.toggle()
             }
-            .padding(12)
+            .keyboardShortcut("v", modifiers: [.command, .shift])
+
+            Button(controller.pasteStack.isActive ? "Close Paste Stack" : "Start Paste Stack") {
+                controller.pasteStack.toggleActive()
+            }
+
+            Divider()
+
+            Button(controller.monitor.isPaused ? "Resume Monitoring" : "Pause Monitoring") {
+                controller.monitor.setPaused(!controller.monitor.isPaused)
+            }
+
+            Button("Preferences…") {
+                controller.preferences.show()
+            }
+            .keyboardShortcut(",", modifiers: .command)
+
+            if let update = controller.availableUpdate {
+                Button("Download Update (\(update.version)) ↗") {
+                    NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
+                }
+            } else {
+                Button("Check for Updates…") {
+                    Task { await controller.checkForUpdates() }
+                }
+            }
+
+            Divider()
+
+            Text(BuildInfo.displayString)
+
+            Button("Quit WaitPaste") {
+                NSApplication.shared.terminate(nil)
+            }
+            .keyboardShortcut("q", modifiers: .command)
         } label: {
             if let img = menuBarNSImage {
                 Image(nsImage: img)
@@ -171,6 +168,6 @@ struct WaitPasteApp: App {
                 Image(systemName: "doc.on.clipboard")
             }
         }
-        .menuBarExtraStyle(.window)
+        .menuBarExtraStyle(.menu)
     }
 }
