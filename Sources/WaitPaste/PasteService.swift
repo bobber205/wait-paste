@@ -30,6 +30,9 @@ public final class PasteService {
         if plainTextOnly, let text = item.plainText {
             pasteboard.setString(text, forType: .string)
         } else if let blobHash = item.blobHash, let data = try? store.blobs.read(blobHash) {
+            if let nsImage = NSImage(data: data) {
+                pasteboard.writeObjects([nsImage])
+            }
             if item.blobUTI == "public.png" {
                 pasteboard.setData(data, forType: .png)
             } else {
@@ -55,10 +58,12 @@ public final class PasteService {
         targetApp?.activate(options: [])
 
         guard AXIsProcessTrusted() else {
+            let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+            AXIsProcessTrustedWithOptions(options)
             return false
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             Self.sendCommandV()
         }
         return true
