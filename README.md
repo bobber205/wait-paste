@@ -47,6 +47,10 @@
    - Open **WaitPaste → Preferences (`⌘,`) → Open Accessibility Settings…** and toggle **WaitPaste** **ON** so pressing `Return` or double-clicking pastes directly into your active app.
    - *(If pasting ever stops working after an update on another Mac, remove the old WaitPaste entry with `−` and re-add it with `+`.)*
 
+| 1. First Launch (`Open Anyway`) | 2. Enable Direct Pasting (`Accessibility`) |
+| :---: | :---: |
+| <img src="docs/assets/guide-open-anyway.png" alt="System Settings Privacy & Security Open Anyway" width="380"> | <img src="docs/assets/guide-accessibility.png" alt="System Settings Accessibility WaitPaste ON" width="380"> |
+
 ---
 
 ## Keyboard Shortcuts
