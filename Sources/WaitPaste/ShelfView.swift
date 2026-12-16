@@ -284,13 +284,23 @@ private struct ClipCardView: View {
                             .frame(maxWidth: .infinity, maxHeight: 130)
                             .clipped()
                             .clipShape(RoundedRectangle(cornerRadius: 6))
-                        Text("\(Int(image.size.width))×\(Int(image.size.height))")
-                            .font(.system(size: 9, weight: .medium, design: .monospaced))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
-                            .padding(4)
+                        HStack(spacing: 4) {
+                            if let ocr = item.ocrText, !ocr.isEmpty {
+                                Text("OCR")
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 4)
+                                    .padding(.vertical, 2)
+                                    .background(.teal.opacity(0.85), in: RoundedRectangle(cornerRadius: 4))
+                            }
+                            Text("\(Int(image.size.width))×\(Int(image.size.height))")
+                                .font(.system(size: 9, weight: .medium, design: .monospaced))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 2)
+                                .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
+                        }
+                        .padding(4)
                     }
                 } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
                     VStack(alignment: .leading, spacing: 6) {
