@@ -4,12 +4,12 @@ type: task
 title: "Scaffold Swift 6 package, SQLite FTS5 ClipboardStore, blob storage, and Swift Testing suite"
 feature: core-engine-and-mvp-shelf
 parent:
-status: in-progress
+status: done
 model: Gemini 4 Neon (Low)
 touches: [Package.swift, Sources/WaitPasteCore/, Tests/WaitPasteTests/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-001-scaffold-swift-6-package
-pr:
+pr: "https://github.com/bobber205/wait-paste/pull/1"
 blocked_on:
 created: 2026-12-16
 updated: 2026-12-16
@@ -34,3 +34,4 @@ Establish a zero-dependency Swift 6 package with a fast local SQLite + FTS5 data
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
 - 2026-12-16 (Gemini 4 Neon (Low)) Claimed on ticket/WP-001-scaffold-swift-6-package.
+- 2026-12-16 (Gemini 4 Neon (Low)) Scaffolded Swift 6 package, SQLite FTS5 ClipboardStore, SHA-256 BlobStore, and 5 passing Swift Testing tests
