@@ -367,7 +367,8 @@ private struct ClipCardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
-            .frame(maxWidth: .infinity, height: 134)
+            .frame(maxWidth: .infinity)
+            .frame(height: 134)
             .background(Color(red: 0.10, green: 0.11, blue: 0.14))
 
             // Centered ⌘1–⌘9 keycap footer
