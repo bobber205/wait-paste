@@ -5,7 +5,7 @@ title: Implement Paste Stack (FIFO/LIFO multi-paste queue and floating NEXT HUD 
 feature: paste-stack-transforms-and-distribution
 parent:
 status: todo
-model: Orchestrator
+model: Gemini 4 Neon (Low)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
 owner:
 branch:

@@ -5,7 +5,7 @@ title: "Build floating ShelfPanel, horizontal card carousel, instant search, and
 feature: core-engine-and-mvp-shelf
 parent:
 status: todo
-model: Orchestrator
+model: Gemini 4 Neon (Low)
 touches: [Sources/WaitPaste/]
 owner:
 branch:
