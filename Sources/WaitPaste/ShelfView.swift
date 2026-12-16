@@ -6,14 +6,56 @@ struct ShelfView: View {
     @ObservedObject var viewModel: ShelfViewModel
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
+            pinboardTabBar
             headerBar
             carousel
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.ultraThinMaterial)
+    }
+
+    private var pinboardTabBar: some View {
+        HStack(spacing: 6) {
+            pinboardTab(title: "Clipboard", id: nil)
+            ForEach(viewModel.pinboards) { board in
+                pinboardTab(title: board.name, id: board.id)
+            }
+            Button {
+                viewModel.createPinboard(name: "Board \(viewModel.pinboards.count + 1)")
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 11, weight: .semibold))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
+                    .background(Color.primary.opacity(0.06), in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .help("New Pinboard")
+            Spacer()
+            Text("⌘[ / ⌘] Tabs · ⌘P Pin")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+    }
+
+    private func pinboardTab(title: String, id: String?) -> some View {
+        let isActive = viewModel.activePinboardID == id
+        return Button {
+            viewModel.activePinboardID = id
+        } label: {
+            Text(title)
+                .font(.system(size: 12, weight: isActive ? .semibold : .regular))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(
+                    isActive ? Color.primary.opacity(0.16) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 6)
+                )
+        }
+        .buttonStyle(.plain)
     }
 
     private var headerBar: some View {
@@ -127,6 +169,29 @@ struct ShelfView: View {
                                 .onTapGesture(count: 1) {
                                     viewModel.selectedIndex = index
                                 }
+                                .contextMenu {
+                                    Button("Paste") { viewModel.pasteAt(index, plainTextOnly: false) }
+                                    Button("Paste as Plain Text") { viewModel.pasteAt(index, plainTextOnly: true) }
+                                    Divider()
+                                    Menu("Pin to Board") {
+                                        ForEach(viewModel.pinboards) { board in
+                                            Button(board.name) {
+                                                viewModel.assignPinboard(itemID: item.id, pinboardID: board.id)
+                                            }
+                                        }
+                                        if item.pinboardID != nil {
+                                            Divider()
+                                            Button("Unpin") {
+                                                viewModel.assignPinboard(itemID: item.id, pinboardID: nil)
+                                            }
+                                        }
+                                    }
+                                    Divider()
+                                    Button("Delete", role: .destructive) {
+                                        viewModel.selectedIndex = index
+                                        viewModel.deleteSelected()
+                                    }
+                                }
                             }
                         }
                         .padding(.vertical, 4)
@@ -186,6 +251,11 @@ private struct ClipCardView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer()
+                if item.pinboardID != nil {
+                    Image(systemName: "pin.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.orange)
+                }
                 Text(item.updatedAt, style: .relative)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)

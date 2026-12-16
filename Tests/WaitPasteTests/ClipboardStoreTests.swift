@@ -113,4 +113,22 @@ struct ClipboardStoreTests {
         #expect(mostPasted.first?.pasteCount == 2)
         #expect(Set(mostPasted.map(\.id)) == Set([shot.id, text.id, code.id]))
     }
+
+    @Test("Default Pinboard seeding, renaming, and deletion")
+    func pinboardCRUD() throws {
+        let (store, dir) = try makeTempStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        try store.seedDefaultPinboardsIfNeeded()
+        var boards = try store.fetchPinboards()
+        #expect(boards.map(\.name) == ["Snippets", "Links"])
+
+        try store.renamePinboard(id: "snippets", name: "Code Snippets")
+        boards = try store.fetchPinboards()
+        #expect(boards.first { $0.id == "snippets" }?.name == "Code Snippets")
+
+        try store.deletePinboard(id: "links")
+        boards = try store.fetchPinboards()
+        #expect(boards.count == 1)
+    }
 }
