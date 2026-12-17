@@ -13,6 +13,7 @@ public final class ShelfViewModel: ObservableObject {
         didSet { if !isBatchUpdating { reload() } }
     }
     @Published public var selectedIndex: Int = 0
+    @Published public var scrollToSelectionToken: Int = 0
     @Published public var searchQuery: String = "" {
         didSet { if !isBatchUpdating { reload() } }
     }
@@ -96,6 +97,7 @@ public final class ShelfViewModel: ObservableObject {
     public func moveSelection(by delta: Int) {
         guard !items.isEmpty else { return }
         selectedIndex = max(0, min(items.count - 1, selectedIndex + delta))
+        scrollToSelectionToken += 1
     }
 
     public func pasteSelected(plainTextOnly: Bool = false) {
@@ -120,6 +122,7 @@ public final class ShelfViewModel: ObservableObject {
         reload()
         if let idx = items.firstIndex(where: { $0.id == targetID }) {
             selectedIndex = idx
+            scrollToSelectionToken += 1
         }
     }
 

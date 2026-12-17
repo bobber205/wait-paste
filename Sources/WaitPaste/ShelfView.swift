@@ -214,9 +214,9 @@ struct ShelfView: View {
                             }
                         }
                     }
-                    .onChange(of: viewModel.selectedIndex) { _, newIndex in
-                        if viewModel.items.indices.contains(newIndex) {
-                            proxy.scrollTo(viewModel.items[newIndex].id, anchor: .center)
+                    .onChange(of: viewModel.scrollToSelectionToken) { _, _ in
+                        if viewModel.items.indices.contains(viewModel.selectedIndex) {
+                            proxy.scrollTo(viewModel.items[viewModel.selectedIndex].id, anchor: .center)
                         }
                     }
                 }
@@ -235,6 +235,7 @@ struct ShelfView: View {
                 cardWidth: isVertical ? 314 : 266
             )
             .id(item.id)
+            .contentShape(Rectangle())
             .onTapGesture {
                 if (NSApp.currentEvent?.clickCount ?? 1) >= 2 {
                     viewModel.pasteAt(index, plainTextOnly: false)
