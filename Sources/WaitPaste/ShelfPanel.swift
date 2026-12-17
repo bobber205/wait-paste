@@ -135,7 +135,7 @@ public final class ShelfPanelController {
         case 14 where flags.contains(.command): // Cmd + E -> inline edit
             viewModel.openQuickLook(editing: true)
             return true
-        case 49 where flags.isEmpty && !(panel?.firstResponder is NSTextView): // Spacebar -> Quick Look
+        case 49 where flags.isEmpty && !(panel?.firstResponder is NSTextView) && viewModel.searchQuery.isEmpty: // Spacebar -> Quick Look
             viewModel.openQuickLook(editing: false)
             return true
         case 35 where flags.contains(.command): // Cmd + P -> toggle pin
@@ -164,6 +164,21 @@ public final class ShelfPanelController {
         if flags.contains(.command), let chars = event.charactersIgnoringModifiers, let digit = Int(chars), (1...9).contains(digit) {
             viewModel.pasteAt(digit - 1, plainTextOnly: flags.contains(.shift))
             return true
+        }
+
+        // Auto type-to-search when the search TextField isn't already focused
+        if !(panel?.firstResponder is NSTextView),
+           flags.intersection([.command, .control, .option]).isEmpty {
+            if event.keyCode == 51 { // Backspace
+                if !viewModel.searchQuery.isEmpty {
+                    viewModel.searchQuery.removeLast()
+                    return true
+                }
+            } else if let chars = event.characters, !chars.isEmpty,
+                      chars.unicodeScalars.allSatisfy({ $0.value >= 0x20 && $0.value != 0x7F && !($0.value >= 0xF700 && $0.value <= 0xF8FF) }) {
+                viewModel.searchQuery.append(chars)
+                return true
+            }
         }
 
         return false
