@@ -5,7 +5,8 @@ let package = Package(
     name: "WaitPaste",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "WaitPaste", targets: ["WaitPaste"])
+        .executable(name: "WaitPaste", targets: ["WaitPaste"]),
+        .executable(name: "WaitPasteOCRHelper", targets: ["WaitPasteOCRHelper"])
     ],
     targets: [
         .target(
@@ -15,6 +16,9 @@ let package = Package(
         .executableTarget(
             name: "WaitPaste",
             dependencies: ["WaitPasteCore"]
+        ),
+        .executableTarget(
+            name: "WaitPasteOCRHelper"
         ),
         .testTarget(
             name: "WaitPasteTests",

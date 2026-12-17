@@ -6,6 +6,7 @@ swift build -c release --scratch-path .build
 APP="$PWD/dist/WaitPaste.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Sounds" "$APP/Contents/Resources/MenuBarIcons"
 cp .build/release/WaitPaste "$APP/Contents/MacOS/WaitPaste"
+cp .build/release/WaitPasteOCRHelper "$APP/Contents/MacOS/WaitPasteOCRHelper"
 
 # Bundle copy sounds
 if [ -d "$PWD/docs/sounds" ]; then
@@ -41,8 +42,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>WaitPaste</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.21</string>
-<key>CFBundleVersion</key><string>22</string>
+<key>CFBundleShortVersionString</key><string>0.1.22</string>
+<key>CFBundleVersion</key><string>23</string>
 <key>WaitPasteGitSHA</key><string>${GIT_SHA}</string>
 <key>WaitPasteBuildDate</key><string>${BUILD_DATE}</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
@@ -54,5 +55,6 @@ SIGN_IDENTITY="-"
 if security find-identity -v -p codesigning 2>/dev/null | grep -q '"WaitPaste Dev"'; then
     SIGN_IDENTITY="WaitPaste Dev"
 fi
+codesign --force --sign "$SIGN_IDENTITY" "$APP/Contents/MacOS/WaitPasteOCRHelper"
 codesign --force --sign "$SIGN_IDENTITY" "$APP"
 echo "Built: $APP (signed with $SIGN_IDENTITY)"
