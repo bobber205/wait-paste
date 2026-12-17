@@ -171,10 +171,18 @@ public final class ShelfViewModel: ObservableObject {
         }
     }
 
+    private let imageCache = NSCache<NSString, NSImage>()
+
     public func imagePreview(for item: ClipItem) -> NSImage? {
         guard item.blobUTI == "public.png" || item.blobUTI == "public.tiff",
-              let hash = item.blobHash,
-              let data = try? store.blobs.read(hash) else { return nil }
-        return NSImage(data: data)
+              let hash = item.blobHash else { return nil }
+        let key = hash as NSString
+        if let cached = imageCache.object(forKey: key) {
+            return cached
+        }
+        guard let data = try? store.blobs.read(hash),
+              let image = NSImage(data: data) else { return nil }
+        imageCache.setObject(image, forKey: key)
+        return image
     }
 }

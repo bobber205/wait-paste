@@ -242,11 +242,12 @@ struct ShelfView: View {
                 cardWidth: isVertical ? 314 : 266
             )
             .id(item.id)
-            .onTapGesture(count: 2) {
-                viewModel.pasteAt(index, plainTextOnly: false)
-            }
-            .onTapGesture(count: 1) {
-                viewModel.selectedIndex = index
+            .onTapGesture {
+                if (NSApp.currentEvent?.clickCount ?? 1) >= 2 {
+                    viewModel.pasteAt(index, plainTextOnly: false)
+                } else {
+                    viewModel.selectedIndex = index
+                }
             }
             .contextMenu {
                 Button("Paste") { viewModel.pasteAt(index, plainTextOnly: false) }
