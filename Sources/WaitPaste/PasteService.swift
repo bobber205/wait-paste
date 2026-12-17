@@ -67,7 +67,7 @@ public final class PasteService {
             return false
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
             Self.sendCommandV()
         }
         return true

@@ -86,25 +86,20 @@ struct ShelfView: View {
     private var tabPillBar: some View {
         HStack(spacing: 2) {
             tabPill(title: "Clipboard", isActive: viewModel.activePinboardID == nil && viewModel.activeKind == nil) {
-                viewModel.activePinboardID = nil
-                viewModel.activeKind = nil
+                viewModel.selectTab(pinboardID: nil, kind: nil)
             }
             tabPill(title: "Code", isActive: viewModel.activeKind == .code) {
-                viewModel.activePinboardID = nil
-                viewModel.activeKind = .code
+                viewModel.selectTab(pinboardID: nil, kind: .code)
             }
             tabPill(title: "Text", isActive: viewModel.activeKind == .text) {
-                viewModel.activePinboardID = nil
-                viewModel.activeKind = .text
+                viewModel.selectTab(pinboardID: nil, kind: .text)
             }
             tabPill(title: "Screenshots", isActive: viewModel.activeKind == .screenshot) {
-                viewModel.activePinboardID = nil
-                viewModel.activeKind = .screenshot
+                viewModel.selectTab(pinboardID: nil, kind: .screenshot)
             }
             ForEach(viewModel.pinboards) { board in
                 tabPill(title: board.name, isActive: viewModel.activePinboardID == board.id) {
-                    viewModel.activeKind = nil
-                    viewModel.activePinboardID = board.id
+                    viewModel.selectTab(pinboardID: board.id, kind: nil)
                 }
             }
         }
@@ -221,9 +216,7 @@ struct ShelfView: View {
                     }
                     .onChange(of: viewModel.selectedIndex) { _, newIndex in
                         if viewModel.items.indices.contains(newIndex) {
-                            withAnimation(.easeOut(duration: 0.15)) {
-                                proxy.scrollTo(viewModel.items[newIndex].id, anchor: .center)
-                            }
+                            proxy.scrollTo(viewModel.items[newIndex].id, anchor: .center)
                         }
                     }
                 }

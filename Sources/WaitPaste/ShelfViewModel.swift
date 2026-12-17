@@ -7,18 +7,29 @@ import WaitPasteCore
 public final class ShelfViewModel: ObservableObject {
     @Published public var items: [ClipItem] = []
     @Published public var pinboards: [Pinboard] = []
+    private var isBatchUpdating = false
+
     @Published public var activePinboardID: String? = nil {
-        didSet { reload() }
+        didSet { if !isBatchUpdating { reload() } }
     }
     @Published public var selectedIndex: Int = 0
     @Published public var searchQuery: String = "" {
-        didSet { reload() }
+        didSet { if !isBatchUpdating { reload() } }
     }
     @Published public var activeKind: ClipKind? = nil {
-        didSet { reload() }
+        didSet { if !isBatchUpdating { reload() } }
     }
     @Published public var sortMode: ClipSortMode = .recent {
-        didSet { reload() }
+        didSet { if !isBatchUpdating { reload() } }
+    }
+
+    public func selectTab(pinboardID: String?, kind: ClipKind?) {
+        guard activePinboardID != pinboardID || activeKind != kind else { return }
+        isBatchUpdating = true
+        activePinboardID = pinboardID
+        activeKind = kind
+        isBatchUpdating = false
+        reload()
     }
 
     public let store: ClipboardStore
@@ -100,10 +111,12 @@ public final class ShelfViewModel: ObservableObject {
 
     public func jumpToContext() {
         guard let targetID = selectedItem?.id else { return }
+        isBatchUpdating = true
         searchQuery = ""
         activeKind = nil
         activePinboardID = nil
         sortMode = .recent
+        isBatchUpdating = false
         reload()
         if let idx = items.firstIndex(where: { $0.id == targetID }) {
             selectedIndex = idx
