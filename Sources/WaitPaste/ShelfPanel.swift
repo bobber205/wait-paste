@@ -63,7 +63,11 @@ public final class ShelfPanelController {
             p.isOpaque = false
             p.backgroundColor = .clear
             p.hasShadow = true
-            p.contentView = NSHostingView(rootView: ShelfView(viewModel: viewModel))
+            let hosting = NSHostingView(rootView: ShelfView(viewModel: viewModel))
+            hosting.sizingOptions = []
+            hosting.frame = NSRect(origin: .zero, size: frame.size)
+            hosting.autoresizingMask = [.width, .height]
+            p.contentView = hosting
             self.panel = p
         }
 
