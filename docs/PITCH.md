@@ -84,14 +84,14 @@ If you inspect `Package.swift` right now:
 > - **Rich HTML/RTF → Slack paste:** Preserves `public.html`/`public.rtf` on copy so formatted lists, bold, and inline code from browsers paste cleanly into Slack (and converts plain-text Markdown to Slack-friendly HTML).
 > - **Sub-10ms interactions:** Eliminated SwiftUI's double-tap disambiguation delay, cached card previews in `NSCache`, and wired auto type-to-search the moment you hit `⇧⌘V`.
 >
-> Try it via Homebrew (`brew install --cask bobber205/tap/wait-paste`) or grab the DMG on GitHub. Pricing for the upcoming Mac App Store build will be $14.99 once ($9.99 launch)—no subscriptions, no telemetry.
+> Pricing on the Mac App Store is **$14.99 once** (**$9.99** for the 2-week launch)—no subscriptions, no telemetry, all your Macs.
 
 ---
 
 ### Reddit (`r/macapps` / `r/macOS`)
 
 **Title**
-`I built WaitPaste — a fast, native macOS clipboard shelf with out-of-process Vision OCR, Paste Stack, and zero subscriptions ($9.99 launch / free via Homebrew)`
+`I built WaitPaste — a fast, native macOS clipboard shelf with out-of-process Vision OCR, Paste Stack, and zero subscriptions ($9.99 launch, paid once)`
 
 ---
 
@@ -103,9 +103,7 @@ If you inspect `Package.swift` right now:
 > • Out-of-process Vision OCR (0MB lingering RAM)
 > • Rich HTML/RTF paste straight into Slack
 > • Floating `NEXT · ⌘V` Paste Stack HUD
-> • Zero subscriptions. Zero telemetry.
->
-> `brew install --cask bobber205/tap/wait-paste`
+> • **$14.99 once ($9.99 launch).** Zero subscriptions. Zero telemetry.
 
 ---
 
