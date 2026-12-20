@@ -107,6 +107,16 @@ If you inspect `Package.swift` right now:
 
 ---
 
+## Common Objection: "Is it better than the clipboard built into Tinycast?"
+
+Tinycast (`github.com/abue-ammar/tinycast`) is a sharp open-source Raycast-style launcher with built-in clipboard history, out-of-process OCR, and iCloud sync. WaitPaste is purpose-built for people who want a dedicated visual clipboard shelf without switching launchers:
+- **macOS 14+ support** (Tinycast requires **macOS 26+**).
+- **Visual dark-glass shelf (4 edges)** vs a vertical command palette — far faster for scanning screenshots and rich cards.
+- **Rich HTML/RTF → Slack paste** — preserves bullets, bold, italics, and inline code intact (Tinycast strips rich text down to plain text).
+- **Floating `NEXT · ⌘V` Paste Stack HUD**, **Named Pinboards**, and **Transform on Paste (`⌥Return`)** out of the box.
+
+---
+
 ## Honest Roadmap
 - **Now (`v0.1.23`):** Direct DMG + Homebrew (`bobber205/tap/wait-paste`), full 1-click Direct Paste, out-of-process Vision OCR, Paste Stack HUD, Slack-aware HTML/RTF.
 - **Next (`go-to-market`):** Sandboxed Mac App Store build (`#if APP_STORE` Copy-to-Clipboard default + sandboxed `WaitPasteOCRHelper`), StoreKit 2 one-time unlock + Free Trial, Drag-and-Drop cards, optional private iCloud sync.

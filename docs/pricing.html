@@ -227,7 +227,7 @@
             <th>Paste</th>
             <th>PastePal</th>
             <th>Maccy</th>
-            <th>PasteNow</th>
+            <th>Tinycast</th>
             <th>Raycast</th>
             <th>Alfred</th>
           </tr>
@@ -239,7 +239,7 @@
             <td class="warn">$29.99/yr (or Lifetime / Setapp)</td>
             <td>$14.99 once</td>
             <td>$9.99 MAS (Free OSS)</td>
-            <td>$7.99 once (IAP)</td>
+            <td>Free (AGPL-3.0, macOS 26+)</td>
             <td class="warn">$96/yr Pro (Free: 3mo cap)</td>
             <td>~£34–£49+ once</td>
           </tr>
@@ -249,11 +249,11 @@
           </tr>
           <tr>
             <td><strong>Visual Bottom/Edge Shelf</strong></td>
-            <td class="yes">Yes (4 edges)</td><td class="yes">Yes</td><td class="yes">Yes (sidebar/bottom)</td><td class="no">Menu list</td><td class="yes">Grid/list</td><td class="no">Palette</td><td class="no">Palette</td>
+            <td class="yes">Yes (4 edges)</td><td class="yes">Yes</td><td class="yes">Yes (sidebar/bottom)</td><td class="no">Menu list</td><td class="no">Palette</td><td class="no">Palette</td><td class="no">Palette</td>
           </tr>
           <tr>
             <td><strong>Rich HTML/RTF → Slack Paste</strong></td>
-            <td class="yes">Yes (HTML + RTF)</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="warn">Partial</td><td class="no">Plain text</td>
+            <td class="yes">Yes (HTML + RTF)</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">Strips to plain text</td><td class="warn">Partial</td><td class="no">Plain text</td>
           </tr>
           <tr>
             <td><strong>Out-of-Process Vision OCR</strong></td>
@@ -261,23 +261,23 @@
           </tr>
           <tr>
             <td><strong>Visual Paste Stack HUD</strong></td>
-            <td class="yes">Yes (FIFO/LIFO HUD)</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td>
+            <td class="yes">Yes (FIFO/LIFO HUD)</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="warn">Headless sequence</td><td class="no">No</td><td class="no">No</td>
           </tr>
           <tr>
             <td><strong>Transform on Paste (⌥⏎)</strong></td>
-            <td class="yes">Yes (6 transforms)</td><td class="no">Plain text only</td><td class="warn">Basic</td><td class="no">Plain text only</td><td class="warn">Basic</td><td class="warn">Via extensions</td><td class="warn">Via workflows</td>
+            <td class="yes">Yes (6 transforms)</td><td class="no">Plain text only</td><td class="warn">Basic</td><td class="no">Plain text only</td><td class="no">No</td><td class="warn">Via extensions</td><td class="warn">Via workflows</td>
           </tr>
           <tr>
             <td><strong>Named Pinboards</strong></td>
-            <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Collections</td><td class="no">Flat pins</td><td class="yes">Smart lists</td><td class="no">Flat pins</td><td class="no">Snippets</td>
+            <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Collections</td><td class="no">Flat pins</td><td class="no">Flat pins</td><td class="no">Flat pins</td><td class="no">Snippets</td>
           </tr>
           <tr>
-            <td><strong>0 Third-Party Dependencies</strong></td>
-            <td class="yes">Yes (0 SwiftPM deps)</td><td class="no">Closed</td><td class="no">Closed</td><td class="no">Multi-dep</td><td class="no">Closed</td><td class="no">Closed</td><td class="no">Closed</td>
+            <td><strong>macOS Requirement</strong></td>
+            <td class="yes">macOS 14+</td><td>macOS 13+</td><td>macOS 12+</td><td>macOS 14+</td><td class="warn">macOS 26+ only</td><td>macOS 13+</td><td>macOS 10.14+</td>
           </tr>
           <tr>
             <td><strong>iCloud / iOS Sync</strong></td>
-            <td class="no">Local-first only</td><td class="yes">Yes (Mac+iOS)</td><td class="yes">Yes (Mac+iOS)</td><td class="no">No</td><td class="yes">Yes (Mac+iOS)</td><td class="yes">Pro Cloud</td><td class="no">No</td>
+            <td class="no">Local-first only</td><td class="yes">Yes (Mac+iOS)</td><td class="yes">Yes (Mac+iOS)</td><td class="no">No</td><td class="yes">iCloud (Mac)</td><td class="yes">Pro Cloud</td><td class="no">No</td>
           </tr>
         </tbody>
       </table>
