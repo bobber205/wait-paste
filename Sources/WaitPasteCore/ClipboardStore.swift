@@ -373,11 +373,18 @@ public final class ClipboardStore: @unchecked Sendable {
     }
 
     public func delete(id: String) throws {
+        let hadBlob: Bool = try withStatement("SELECT blob_hash IS NOT NULL FROM items WHERE id = ?;") { stmt in
+            bindText(stmt, 1, id)
+            guard sqlite3_step(stmt) == SQLITE_ROW else { return false }
+            return sqlite3_column_int(stmt, 0) != 0
+        }
         try withStatement("DELETE FROM items WHERE id = ?;") { stmt in
             bindText(stmt, 1, id)
             guard sqlite3_step(stmt) == SQLITE_DONE else { throw ClipboardStoreError.sqlFailed(lastErrorMessage()) }
         }
-        try pruneOrphanBlobs()
+        if hadBlob {
+            try pruneOrphanBlobs()
+        }
     }
 
     public func prune(maxItems: Int = 1000, maxAgeDays: Int = 30, now: Date = Date()) throws {

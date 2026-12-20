@@ -159,6 +159,12 @@ final class AppController: ObservableObject {
             self?.shelfPanel.toggle()
         }
 
+        // Prune expired/overflow unpinned items on launch according to Preferences
+        let retentionDays = UserDefaults.standard.object(forKey: "retentionDays") as? Int ?? 30
+        let maxItems = UserDefaults.standard.object(forKey: "maxItems") as? Int ?? 1000
+        try? store.prune(maxItems: maxItems, maxAgeDays: retentionDays)
+        self.clipCount = (try? store.itemCount()) ?? 0
+
         // Check for updates shortly after launch, then once every hour
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(5))

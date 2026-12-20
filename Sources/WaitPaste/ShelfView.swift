@@ -308,6 +308,22 @@ private struct VisualEffectBackdrop: NSViewRepresentable {
     func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
 }
 
+@MainActor
+private enum AppIconCache {
+    private static var cache: [String: NSImage] = [:]
+
+    static func icon(forBundleID bundleID: String?) -> NSImage? {
+        guard let bundleID else { return nil }
+        if let cached = cache[bundleID] { return cached }
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
+            return nil
+        }
+        let img = NSWorkspace.shared.icon(forFile: url.path)
+        cache[bundleID] = img
+        return img
+    }
+}
+
 private struct ClipCardView: View {
     let item: ClipItem
     let index: Int
@@ -321,11 +337,7 @@ private struct ClipCardView: View {
     }
 
     private var sourceAppIcon: NSImage? {
-        guard let bundleID = item.sourceAppBundleID,
-              let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
-            return nil
-        }
-        return NSWorkspace.shared.icon(forFile: url.path)
+        AppIconCache.icon(forBundleID: item.sourceAppBundleID)
     }
 
     private static func shortRelativeTime(_ date: Date) -> String {
@@ -460,6 +472,6 @@ private struct ClipCardView: View {
                     lineWidth: isSelected ? 2 : 1
                 )
         )
-        .shadow(color: .black.opacity(isSelected ? 0.35 : 0.18), radius: isSelected ? 10 : 4, y: 2)
+        .shadow(color: isSelected ? .black.opacity(0.35) : .clear, radius: isSelected ? 10 : 0, y: isSelected ? 2 : 0)
     }
 }

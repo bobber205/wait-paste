@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import Combine
+import ImageIO
 import WaitPasteCore
 
 @MainActor
@@ -44,6 +45,7 @@ public final class ShelfViewModel: ObservableObject {
     public init(store: ClipboardStore) {
         self.store = store
         try? store.seedDefaultPinboardsIfNeeded()
+        reloadPinboards()
         reload()
     }
 
@@ -52,8 +54,11 @@ public final class ShelfViewModel: ObservableObject {
         return items[selectedIndex]
     }
 
-    public func reload() {
+    public func reloadPinboards() {
         pinboards = (try? store.fetchPinboards()) ?? []
+    }
+
+    public func reload() {
         items = (try? store.fetch(pinboardID: activePinboardID, kind: activeKind, query: searchQuery, sort: sortMode, limit: 100)) ?? []
         if items.isEmpty {
             selectedIndex = 0
@@ -90,7 +95,7 @@ public final class ShelfViewModel: ObservableObject {
         guard !trimmed.isEmpty else { return }
         let board = Pinboard(name: trimmed, sortOrder: pinboards.count)
         try? store.createPinboard(board)
-        reload()
+        reloadPinboards()
         activePinboardID = board.id
     }
 
@@ -159,7 +164,7 @@ public final class ShelfViewModel: ObservableObject {
         guard let item = selectedItem else { return }
         quickLook.show(
             item: item,
-            image: imagePreview(for: item),
+            image: fullImage(for: item),
             startEditing: editing,
             onSave: { [weak self] newText in
                 guard let self else { return }
@@ -169,7 +174,13 @@ public final class ShelfViewModel: ObservableObject {
             onPaste: { [weak self] editedText, plainOnly in
                 guard let self else { return }
                 var toPaste = item
-                if let editedText { toPaste.plainText = editedText }
+                if let editedText {
+                    toPaste.plainText = editedText
+                    if toPaste.blobUTI == "public.html" || toPaste.blobUTI == "public.rtf" {
+                        toPaste.blobHash = nil
+                        toPaste.blobUTI = nil
+                    }
+                }
                 self.onPaste?(toPaste, plainOnly)
             }
         )
@@ -187,8 +198,14 @@ public final class ShelfViewModel: ObservableObject {
         }
     }
 
-    private let imageCache = NSCache<NSString, NSImage>()
+    private let imageCache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 80
+        cache.totalCostLimit = 32 * 1024 * 1024 // 32 MB decoded thumbnail cap
+        return cache
+    }()
 
+    /// Downsampled thumbnail for shelf cards (~20–50× less RAM than full-res Retina PNGs).
     public func imagePreview(for item: ClipItem) -> NSImage? {
         guard item.blobUTI == "public.png" || item.blobUTI == "public.tiff",
               let hash = item.blobHash else { return nil }
@@ -197,8 +214,29 @@ public final class ShelfViewModel: ObservableObject {
             return cached
         }
         guard let data = try? store.blobs.read(hash),
-              let image = NSImage(data: data) else { return nil }
-        imageCache.setObject(image, forKey: key)
-        return image
+              let source = CGImageSourceCreateWithData(data as CFData, nil) else {
+            return nil
+        }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: 640
+        ]
+        guard let cgThumb = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        let thumb = NSImage(cgImage: cgThumb, size: NSSize(width: cgThumb.width, height: cgThumb.height))
+        let cost = cgThumb.bytesPerRow * cgThumb.height
+        imageCache.setObject(thumb, forKey: key, cost: cost)
+        return thumb
+    }
+
+    /// Full-resolution image loaded on demand only for Quick Look.
+    public func fullImage(for item: ClipItem) -> NSImage? {
+        guard item.blobUTI == "public.png" || item.blobUTI == "public.tiff",
+              let hash = item.blobHash,
+              let data = try? store.blobs.read(hash) else { return nil }
+        return NSImage(data: data)
     }
 }
