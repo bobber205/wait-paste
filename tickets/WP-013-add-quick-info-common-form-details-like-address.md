@@ -5,7 +5,7 @@ title: Add Quick Info (common form details like address/email/phone) with one-cl
 feature: paste-stack-transforms-and-distribution
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-013-quick-info

@@ -5,7 +5,7 @@ title: Add background macOS Vision OCR indexing for copied screenshots and image
 feature: rich-cards-pinboards-and-ocr
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPaste/, Sources/WaitPasteCore/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-008-vision-ocr

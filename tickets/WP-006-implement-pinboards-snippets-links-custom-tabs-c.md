@@ -5,7 +5,7 @@ title: "Implement Pinboards (Snippets, Links, custom tabs, Cmd+P pin, Cmd+[/] sw
 feature: rich-cards-pinboards-and-ocr
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-006-pinboards

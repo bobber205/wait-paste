@@ -5,7 +5,7 @@ title: "Build rich card previews, Spacebar Quick Look, and Cmd+E inline text edi
 feature: rich-cards-pinboards-and-ocr
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPaste/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-007-rich-cards-and-quick-look

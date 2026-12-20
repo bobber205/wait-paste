@@ -5,7 +5,7 @@ title: Add Slack-aware RTF paste formatting when pasting into Slack
 feature: paste-stack-transforms-and-distribution
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/, Tests/WaitPasteTests/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-014-slack-rtf-paste

@@ -5,7 +5,7 @@ title: "Implement ClipboardMonitor polling, deduplication, and global HotkeyMana
 feature: core-engine-and-mvp-shelf
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPaste/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-003-clipboard-monitor-and-hotkey-manager

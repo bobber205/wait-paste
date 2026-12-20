@@ -5,7 +5,7 @@ title: "Build ContentClassifier (Screenshot, Code, URL, File, Image, Text) and P
 feature: core-engine-and-mvp-shelf
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPasteCore/, Tests/WaitPasteTests/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-002-content-classifier-and-privacy-filter

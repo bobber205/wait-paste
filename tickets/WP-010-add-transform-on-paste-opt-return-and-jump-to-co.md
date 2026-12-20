@@ -5,7 +5,7 @@ title: Add Transform on Paste (Opt+Return) and Jump to Context (Cmd+J)
 feature: paste-stack-transforms-and-distribution
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-010-transforms-and-jump-to-context

@@ -5,7 +5,7 @@ title: "Add Preferences window, Compact List mode, shelf edge docking, and DMG p
 feature: paste-stack-transforms-and-distribution
 parent:
 status: done
-model: Gemini 4 Hydrogen (Low)
+model: Gemini 4 Helium (Low)
 touches: [Sources/WaitPaste/, build.sh, package-dmg.sh]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-011-preferences-and-dmg

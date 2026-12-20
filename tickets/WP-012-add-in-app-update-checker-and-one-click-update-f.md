@@ -5,7 +5,7 @@ title: Add in-app update checker and one-click update from the menu bar
 feature: paste-stack-transforms-and-distribution
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPaste/, Sources/WaitPasteCore/, build.sh]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-012-in-app-updates

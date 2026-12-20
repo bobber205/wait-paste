@@ -5,7 +5,7 @@ title: "Add primary type filter pills (All, Code, Text, Screenshots) and Sort/Gr
 feature: rich-cards-pinboards-and-ocr
 parent:
 status: done
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPasteCore/, Sources/WaitPaste/]
 owner: Gemini 4 Neon (Low)
 branch: ticket/WP-005-type-filter-pills-and-sort-modes
