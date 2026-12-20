@@ -4,7 +4,7 @@ type: task
 title: "Add type filter pills, Pinboards (Snippets, Links, custom tabs), and Jump to Context"
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.App/Views/, windows/src/WaitPaste.App/ViewModels/, windows/src/WaitPaste.Core/]
 owner:
@@ -37,3 +37,4 @@ Manual test on Windows + unit tests for pinboard queries in `WaitPaste.Core.Test
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.

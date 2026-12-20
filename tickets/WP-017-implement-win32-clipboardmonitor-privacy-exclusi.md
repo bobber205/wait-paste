@@ -4,7 +4,7 @@ type: task
 title: "Implement Win32 ClipboardMonitor, privacy exclusion, global hotkey, and SendInput PasteService"
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Neon (Low)
 touches: [windows/src/WaitPaste.App/Services/, windows/src/WaitPaste.App/Interop/]
 owner:
@@ -12,7 +12,7 @@ branch:
 pr:
 blocked_on:
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 ## Why
 WaitPaste needs reliable, low-overhead Windows clipboard capture that respects password managers and concealed clipboard formats, a global hotkey to summon the shelf, and seamless direct pasting back into the previously active app.
@@ -39,3 +39,4 @@ Manual test on Windows 10/11 across Notepad, VS Code, Chrome, Slack, and a passw
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.

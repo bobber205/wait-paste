@@ -4,7 +4,7 @@ type: task
 title: "Add GitHub Actions Windows build, installer/portable packaging, winget manifest, and in-app AutoUpdater"
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Helium (Medium)
 touches: [.github/workflows/, windows/packaging/, windows/src/WaitPaste.App/Services/, README.md]
 owner:
@@ -38,3 +38,4 @@ Run GitHub Actions workflow on a PR/tag, install the generated `.exe` on Windows
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.

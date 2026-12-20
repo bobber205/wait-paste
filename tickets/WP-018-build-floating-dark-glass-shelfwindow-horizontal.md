@@ -4,7 +4,7 @@ type: task
 title: "Build floating dark-glass ShelfWindow, horizontal card carousel, search bar, and system tray"
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Neon (Low)
 touches: [windows/src/WaitPaste.App/Views/, windows/src/WaitPaste.App/ViewModels/]
 owner:
@@ -12,7 +12,7 @@ branch:
 pr:
 blocked_on:
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 ## Why
 Deliver WaitPaste's signature floating dark-glass bottom shelf experience on Windows with instant keyboard navigation and a lightweight system tray presence.
@@ -38,3 +38,4 @@ Manual test on Windows 10/11 (including multi-monitor and mixed-DPI setups if av
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.

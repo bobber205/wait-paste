@@ -4,7 +4,7 @@ type: task
 title: Add background Windows.Media.Ocr indexing for copied images and screenshots
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.App/Services/, windows/src/WaitPaste.Core/]
 owner:
@@ -38,3 +38,4 @@ Manual test on Windows by taking a screenshot with text (Win+Shift+S), waiting ~
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.

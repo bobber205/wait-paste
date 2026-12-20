@@ -4,7 +4,7 @@ type: task
 title: "Build rich card previews, Quick Look overlay (Space), inline editor (Ctrl+E), and Transform menu (Alt+Enter)"
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.App/Views/, windows/src/WaitPaste.App/ViewModels/]
 owner:
@@ -44,3 +44,4 @@ Manual test on Windows with text, code, URL, hex color, file, and screenshot ite
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.

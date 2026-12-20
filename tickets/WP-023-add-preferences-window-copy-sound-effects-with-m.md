@@ -4,7 +4,7 @@ type: task
 title: "Add Preferences window, copy sound effects with Mute toggle, startup-at-login, and shelf customization"
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.App/Views/, windows/src/WaitPaste.App/Services/]
 owner:
@@ -43,3 +43,4 @@ Manual test on Windows verifying each setting persists and takes effect immediat
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.

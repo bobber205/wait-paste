@@ -4,7 +4,7 @@ type: task
 title: "Port ContentClassifier (screenshot, code, URL, file, color, text) and TransformEngine to WaitPaste.Core"
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.Core/, windows/tests/WaitPaste.Core.Tests/]
 owner:
@@ -36,3 +36,4 @@ Run `dotnet test windows/tests/WaitPaste.Core.Tests/WaitPaste.Core.Tests.csproj`
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.

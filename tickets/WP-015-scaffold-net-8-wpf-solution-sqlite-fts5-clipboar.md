@@ -4,7 +4,7 @@ type: task
 title: "Scaffold .NET 8 WPF solution, SQLite FTS5 ClipboardStore, blob storage, and xUnit test suite"
 feature: windows-version
 parent:
-status: todo
+status: dropped
 model: Gemini 4 Neon (Low)
 touches: [windows/WaitPaste.sln, windows/src/WaitPaste.Core/, windows/tests/WaitPaste.Core.Tests/]
 owner:
@@ -12,7 +12,7 @@ branch:
 pr:
 blocked_on:
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 ## Why
 Establish the .NET 8 solution structure under `windows/` with a platform-agnostic `WaitPaste.Core` library, SQLite + FTS5 clipboard database, content-addressed SHA-256 blob store, and xUnit test suite.
@@ -40,3 +40,4 @@ Run `dotnet test windows/tests/WaitPaste.Core.Tests/WaitPaste.Core.Tests.csproj`
 
 ## Log
 - 2026-12-16 (Gemini 4 Neon (Low)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Put on hold / out of consideration for now.
