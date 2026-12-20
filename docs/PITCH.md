@@ -23,7 +23,7 @@ WaitPaste is a fast, native macOS clipboard manager built in pure Swift 6 (Swift
 - **Rich HTML/RTF preservation & Slack-aware paste** — Copies formatted bullet lists, bold, italics, and inline code from browsers and pastes them cleanly into Slack (`⇧Return` for plain text).
 - **Floating `NEXT · ⌘V` Paste Stack HUD** — Copy multiple fields in a row and paste them sequentially (FIFO/LIFO) from a compact floating HUD.
 - **Instant (<10ms) shelf + auto type-to-search** — Hit `⇧⌘V` and start typing immediately to filter via SQLite FTS5; zero double-tap delay, zero scroll-yank on click, in-memory image preview cache.
-- **Named Pinboards + Transform on Paste (`⌥Return`)** — Permanent collections (`Snippets`, `Links`, custom tabs) that never expire, plus built-in JSON pretty-print, base64 decode, unwrap lines, slugify, and code-fence transforms.
+- **Named Pinboards + Transform on Paste (`⌥Return`)** — Permanent collections (`Snippets`, `Links`, custom tabs) that never expire, plus 7 built-in transforms: **Trim Whitespace**, **Unwrap Lines**, **Pretty-Print JSON**, **Base64 Decode**, **Slugify**, **Extract URLs**, and **Wrap in Code Fence**.
 - **Local-first & privacy-safe** — Everything stays in `~/Library/Application Support/WaitPaste/`. Automatically ignores password managers (1Password, Bitwarden, Apple Passwords) and concealed/transient clipboard types.
 
 ---
@@ -59,7 +59,7 @@ If you inspect `Package.swift` right now:
 > • Out-of-process Apple Vision OCR reads text inside screenshots without pinning RAM
 > • Rich HTML & RTF preservation pastes formatted lists, bold, and inline code cleanly into Slack (⇧Return for plain text)
 > • Floating Paste Stack HUD (FIFO/LIFO) for sequential multi-field pasting
-> • Quick Look (Space), Inline Edit (⌘E), and Transform on Paste (⌥Return)
+> • Quick Look (Space), Inline Edit (⌘E), and 7 Transform on Paste actions (⌥Return): Trim Whitespace, Unwrap Lines, Pretty-Print JSON, Base64 Decode, Slugify, Extract URLs, and Wrap in Code Fence
 >
 > **Private by design**
 > • 100% local SQLite storage — Data Not Collected
