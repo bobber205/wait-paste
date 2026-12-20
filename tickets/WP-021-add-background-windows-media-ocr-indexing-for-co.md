@@ -5,14 +5,14 @@ title: Add background Windows.Media.Ocr indexing for copied images and screensho
 feature: windows-version
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.App/Services/, windows/src/WaitPaste.Core/]
 owner:
 branch:
 pr:
 blocked_on:
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 ## Why
 Matching macOS WaitPaste's background Vision OCR, Windows users should be able to search words *inside* copied screenshots and images immediately.

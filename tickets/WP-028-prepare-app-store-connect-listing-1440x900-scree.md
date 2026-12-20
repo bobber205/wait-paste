@@ -5,7 +5,7 @@ title: "Prepare App Store Connect listing, 1440x900 screenshots, Data Not Collec
 feature: go-to-market
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Low)
+model: Gemini 4 Helium (Low)
 touches: [docs/]
 owner:
 branch:

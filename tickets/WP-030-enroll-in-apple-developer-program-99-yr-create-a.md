@@ -5,7 +5,7 @@ title: "Enroll in Apple Developer Program ($99/yr), create App Store Connect rec
 feature: go-to-market
 parent:
 status: blocked
-model: Gemini 4 Hydrogen (Low)
+model: Gemini 4 Helium (Low)
 touches: [build.sh]
 owner:
 branch:

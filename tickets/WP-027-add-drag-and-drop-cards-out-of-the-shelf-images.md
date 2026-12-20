@@ -5,7 +5,7 @@ title: "Add drag-and-drop cards out of the shelf (images, text, URLs, files) for
 feature: go-to-market
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPaste/ShelfView.swift]
 owner:
 branch:

@@ -5,14 +5,14 @@ title: "Port ContentClassifier (screenshot, code, URL, file, color, text) and Tr
 feature: windows-version
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.Core/, windows/tests/WaitPaste.Core.Tests/]
 owner:
 branch:
 pr:
 blocked_on:
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 ## Why
 Give the Windows version identical content classification and Transform-on-Paste capabilities as macOS WaitPaste, tested independently of the UI.

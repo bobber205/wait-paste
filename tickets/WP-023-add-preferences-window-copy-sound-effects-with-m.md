@@ -5,14 +5,14 @@ title: "Add Preferences window, copy sound effects with Mute toggle, startup-at-
 feature: windows-version
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.App/Views/, windows/src/WaitPaste.App/Services/]
 owner:
 branch:
 pr:
 blocked_on:
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 ## Why
 Users need a clean Preferences window to customize WaitPaste's hotkey, shelf position, copy sound (including an explicit Mute toggle), retention, ignored apps, and Windows startup behavior.

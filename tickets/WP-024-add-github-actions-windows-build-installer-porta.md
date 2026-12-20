@@ -5,14 +5,14 @@ title: "Add GitHub Actions Windows build, installer/portable packaging, winget m
 feature: windows-version
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [.github/workflows/, windows/packaging/, windows/src/WaitPaste.App/Services/, README.md]
 owner:
 branch:
 pr:
 blocked_on:
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 ## Why
 Windows users need a frictionless install and update story matching macOS WaitPaste's Homebrew + DMG + auto-updater experience.

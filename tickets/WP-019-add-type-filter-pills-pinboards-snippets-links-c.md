@@ -5,14 +5,14 @@ title: "Add type filter pills, Pinboards (Snippets, Links, custom tabs), and Jum
 feature: windows-version
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Medium)
+model: Gemini 4 Helium (Medium)
 touches: [windows/src/WaitPaste.App/Views/, windows/src/WaitPaste.App/ViewModels/, windows/src/WaitPaste.Core/]
 owner:
 branch:
 pr:
 blocked_on:
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 ## Why
 Users need fast filtering by content type, permanent Pinboards that never expire, and Jump-to-Context to find neighboring items copied around the same time.

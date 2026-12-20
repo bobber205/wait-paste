@@ -5,7 +5,7 @@ title: Execute Homebrew cask / Direct DMG channel transition at MAS launch (reti
 feature: go-to-market
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Low)
+model: Gemini 4 Helium (Low)
 touches: [README.md, docs/]
 owner:
 branch:

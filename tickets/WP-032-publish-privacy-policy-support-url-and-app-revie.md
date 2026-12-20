@@ -5,7 +5,7 @@ title: "Publish Privacy Policy, Support URL, and App Review notes for MAS submis
 feature: go-to-market
 parent:
 status: todo
-model: Gemini 4 Hydrogen (Low)
+model: Gemini 4 Helium (Low)
 touches: [docs/]
 owner:
 branch:
