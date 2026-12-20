@@ -4,12 +4,12 @@ type: task
 title: "Build frosted dark-glass Preferences sidebar shell (General, Appearance, Shortcuts, Privacy, Updates) with search and version footer"
 feature: preferences-redesign
 parent:
-status: todo
+status: done
 model: Gemini 4 Neon (Low)
 touches: [Sources/WaitPaste/PreferencesView.swift]
-owner:
+owner: Gemini Helium (Medium)
 branch:
-pr:
+pr: "https://github.com/bobber205/wait-paste"
 blocked_on:
 created: 2026-12-20
 updated: 2026-12-20
@@ -34,3 +34,4 @@ The current grouped `Form` Preferences window looks generic and cramped compared
 
 ## Log
 - 2026-12-20 (Gemini Helium (Medium)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Shipped in v0.1.25 Concept 1 Preferences redesign

@@ -76,6 +76,15 @@ public final class ClipboardMonitor: ObservableObject {
         let bundleID = frontApp?.bundleIdentifier
         let appName = frontApp?.localizedName
 
+        let extraIgnored = Set(
+            (UserDefaults.standard.string(forKey: "ignoredApps") ?? "")
+                .split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+        )
+        if let bundleID, extraIgnored.contains(bundleID) {
+            return
+        }
         if privacyFilter.shouldIgnore(pasteboardTypes: types, sourceAppBundleID: bundleID) {
             return
         }

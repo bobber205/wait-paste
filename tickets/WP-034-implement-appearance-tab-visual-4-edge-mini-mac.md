@@ -4,12 +4,12 @@ type: task
 title: "Implement Appearance tab: visual 4-edge mini Mac screen picker, Menu Bar Icon grid, Compact List Mode toggle, and Copy Sound + Mute + Play button"
 feature: preferences-redesign
 parent:
-status: todo
+status: done
 model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPaste/PreferencesView.swift]
-owner:
+owner: Gemini Helium (Medium)
 branch:
-pr:
+pr: "https://github.com/bobber205/wait-paste"
 blocked_on:
 created: 2026-12-20
 updated: 2026-12-20
@@ -36,3 +36,4 @@ Screen Position, Menu Bar Icon, Compact Mode, and Copy Sound are the most visual
 
 ## Log
 - 2026-12-20 (Gemini Helium (Medium)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Shipped in v0.1.25 Concept 1 Preferences redesign

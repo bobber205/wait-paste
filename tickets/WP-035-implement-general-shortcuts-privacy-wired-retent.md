@@ -4,12 +4,12 @@ type: task
 title: "Implement General, Shortcuts, Privacy (wired retentionDays/maxItems/ignoredApps + Data Not Collected badge), and Updates tabs"
 feature: preferences-redesign
 parent:
-status: todo
+status: done
 model: Gemini 4 Helium (Medium)
 touches: [Sources/WaitPaste/PreferencesView.swift, Sources/WaitPaste/ClipboardMonitor.swift]
-owner:
+owner: Gemini Helium (Medium)
 branch:
-pr:
+pr: "https://github.com/bobber205/wait-paste"
 blocked_on:
 created: 2026-12-20
 updated: 2026-12-20
@@ -35,3 +35,4 @@ Every remaining setting should look polished and actually be enforced at runtime
 
 ## Log
 - 2026-12-20 (Gemini Helium (Medium)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Shipped in v0.1.25 Concept 1 Preferences redesign

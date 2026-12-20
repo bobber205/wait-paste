@@ -4,12 +4,12 @@ type: task
 title: "Verify redesigned Preferences window with swift test, build, install, and visual check"
 feature: preferences-redesign
 parent:
-status: todo
+status: done
 model: Gemini 4 Helium (Low)
 touches: [build.sh]
-owner:
+owner: Gemini Helium (Medium)
 branch:
-pr:
+pr: "https://github.com/bobber205/wait-paste"
 blocked_on:
 created: 2026-12-20
 updated: 2026-12-20
@@ -34,3 +34,4 @@ Ensure the redesigned Preferences window builds, passes tests, installs cleanly,
 
 ## Log
 - 2026-12-20 (Gemini Helium (Medium)) Created.
+- 2026-12-20 (Gemini Helium (Medium)) Shipped in v0.1.25 Concept 1 Preferences redesign
