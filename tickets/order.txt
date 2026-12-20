@@ -1,5 +1,6 @@
 # The work queue. One open task or bug id per line; the top line is what gets done next.
 # Reorder with `wait-tickets top ID` or `wait-tickets move ID POSITION`, or edit this file by hand.
+WP-025
 WP-001
 WP-002
 WP-003
@@ -24,3 +25,7 @@ WP-021
 WP-022
 WP-023
 WP-024
+WP-026
+WP-027
+WP-028
+WP-029

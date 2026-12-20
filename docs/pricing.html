@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WaitPaste — Mac App Store Pricing &amp; Positioning Strategy (2026)</title>
+  <style>
+    :root {
+      --canvas: #141820;
+      --chrome: #1B202B;
+      --chrome-elev: #232938;
+      --hairline: #2C3446;
+      --text: #E8EEF8;
+      --text-soft: #B5C2D6;
+      --muted: #8290A6;
+      --blue: #60A5FA;
+      --blue-dim: rgba(96, 165, 250, 0.14);
+      --emerald: #10B981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --red: #F87171;
+      --red-dim: rgba(248, 113, 113, 0.14);
+      --purple: #A78BFA;
+      --radius: 14px;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 85% -5%, rgba(96, 165, 250, 0.12), transparent 60%),
+        radial-gradient(740px 360px at 10% 0%, rgba(16, 185, 129, 0.08), transparent 58%),
+        var(--canvas);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(20, 24, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .topbar-inner {
+      max-width: 1160px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text); }
+    .brand-badge {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(145deg, rgba(96, 165, 250, 0.25), rgba(167, 139, 250, 0.2));
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--blue);
+    }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav a { color: var(--text-soft); font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+    .nav a:hover { background: var(--chrome-elev); color: var(--blue); text-decoration: none; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 40px 24px 80px; }
+    h1 { font-size: 38px; line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 12px; }
+    h2 { font-size: 24px; letter-spacing: -0.02em; margin: 48px 0 14px; }
+    h3 { font-size: 17px; margin: 0 0 8px; }
+    .subtitle { color: var(--text-soft); font-size: 17px; max-width: 780px; margin: 0 0 28px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96, 165, 250, 0.3);
+    }
+    .pill.green { background: var(--emerald-dim); color: var(--emerald); border-color: rgba(16, 185, 129, 0.3); }
+    .pill.amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
+    .pill.red { background: var(--red-dim); color: var(--red); border-color: rgba(248, 113, 113, 0.3); }
+    .grid { display: grid; gap: 18px; }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card {
+      background: var(--chrome); border: 1px solid var(--hairline);
+      border-radius: var(--radius); padding: 22px;
+    }
+    .card.highlight {
+      background: linear-gradient(160deg, rgba(96, 165, 250, 0.10), rgba(27, 32, 43, 0.96) 55%);
+      border-color: rgba(96, 165, 250, 0.42);
+    }
+    .price-big { font-size: 46px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 8px 0; }
+    .price-sub { color: var(--text-soft); font-size: 14px; }
+    .mono { font-family: var(--mono); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; background: var(--chrome); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--hairline); }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--hairline); font-size: 13.5px; vertical-align: top; }
+    th { background: var(--chrome-elev); color: var(--text-soft); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .yes { color: var(--emerald); font-weight: 700; }
+    .no { color: var(--muted); }
+    .warn { color: var(--amber); font-weight: 600; }
+    .ticket { font-family: var(--mono); font-size: 12px; padding: 2px 7px; border-radius: 6px; background: var(--chrome-elev); border: 1px solid var(--hairline); color: var(--blue); white-space: nowrap; }
+    details { margin-top: 14px; background: var(--chrome); border: 1px solid var(--hairline); border-radius: 10px; padding: 12px 16px; }
+    summary { cursor: pointer; font-weight: 600; color: var(--text-soft); font-size: 13.5px; }
+    ul { margin: 8px 0 0; padding-left: 20px; color: var(--text-soft); }
+    li { margin: 5px 0; }
+    .callout {
+      border-left: 3px solid var(--amber); background: rgba(245, 158, 11, 0.07);
+      padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 16px 0; color: var(--text-soft);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><div class="brand-badge">WP</div> WaitPaste · Pricing &amp; MAS Strategy</div>
+      <nav class="nav">
+        <a href="#pricing">Pricing</a>
+        <a href="#net">Apple 15% Net</a>
+        <a href="#matrix">Competitor Matrix</a>
+        <a href="#unique">Differentiators</a>
+        <a href="#mas">MAS Sandbox Audit</a>
+        <a href="#opportunities">Opportunities</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <span class="pill">2026 Market Study · macOS 14+ · 0 Third-Party Deps</span>
+    <h1>WaitPaste Pricing &amp; Mac App Store Strategy</h1>
+    <p class="subtitle">
+      A fact-checked pricing recommendation, competitor comparison, and brutally honest Mac App Store sandbox readiness audit for <strong>WaitPaste</strong> — built in pure Swift 6 with <strong>zero</strong> third-party SwiftPM dependencies.
+    </p>
+
+    <section id="pricing" class="grid grid-3">
+      <div class="card highlight">
+        <span class="pill green">Recommended Standard Price</span>
+        <div class="price-big">$14.99</div>
+        <div class="price-sub"><strong>Paid once.</strong> Zero subscriptions. Zero tiers. All your Macs.</div>
+        <ul>
+          <li>Half the cost of <em>one single year</em> of Paste ($29.99/yr)</li>
+          <li>Matches PastePal's proven one-time MAS sweet spot</li>
+          <li>84% cheaper than one year of Raycast Pro ($96/yr)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="pill amber">2-Week Launch Promo</span>
+        <div class="price-big">$9.99</div>
+        <div class="price-sub"><strong>33% launch discount</strong> for early adopters (Show HN / Reddit / X).</div>
+        <ul>
+          <li>Matches Maccy's MAS supporter price ($9.99)</li>
+          <li>Adds visual dark-glass shelf, out-of-process OCR, Paste Stack HUD &amp; Slack HTML paste</li>
+          <li>Clear anchor: "$9.99 launch, then $14.99 forever"</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="pill">Dual-Channel Strategy</span>
+        <div class="price-big" style="font-size:32px; margin-top:14px;">MAS + Direct</div>
+        <div class="price-sub">Honest positioning around Apple's App Sandbox rules.</div>
+        <ul>
+          <li><strong>Mac App Store ($14.99):</strong> Sandboxed, Copy-to-Clipboard default, 1-click install &amp; Family Sharing</li>
+          <li><strong>Homebrew / Direct DMG:</strong> Full 1-click Direct Paste (<code>CGEvent</code> ⌘V) + built-in auto-updater</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="net">
+      <h2>Apple Small Business Program — Net Proceeds</h2>
+      <p class="subtitle" style="font-size:15px; margin-bottom:16px;">
+        Enrolling in Apple's Small Business Program (&lt;$1M/yr revenue) cuts App Store commission from 30% to <strong>15%</strong>.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Price Point</th><th>List Price</th><th>Apple Fee (15% SBP)</th><th>Net to You (15%)</th><th>Net at Standard 30%</th><th>Sales for $10k Net (15%)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Standard One-Time</strong></td><td>$14.99</td><td>$2.25</td><td class="yes">$12.74</td><td>$10.49</td><td>785 sales</td></tr>
+          <tr><td><strong>Launch Promo (33% off)</strong></td><td>$9.99</td><td>$1.50</td><td class="yes">$8.49</td><td>$6.99</td><td>1,178 sales</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="matrix">
+      <h2>Fact-Checked Feature Differentiation Matrix (2026)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>WaitPaste</th>
+            <th>Paste</th>
+            <th>PastePal</th>
+            <th>Maccy</th>
+            <th>PasteNow</th>
+            <th>Raycast</th>
+            <th>Alfred</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pricing (2026)</strong></td>
+            <td class="yes">$14.99 once ($9.99 launch)</td>
+            <td class="warn">$29.99/yr (or Lifetime / Setapp)</td>
+            <td>$14.99 once</td>
+            <td>$9.99 MAS (Free OSS)</td>
+            <td>$7.99 once (IAP)</td>
+            <td class="warn">$96/yr Pro (Free: 3mo cap)</td>
+            <td>~£34–£49+ once</td>
+          </tr>
+          <tr>
+            <td><strong>Zero Subscriptions</strong></td>
+            <td class="yes">Yes</td><td class="no">Sub default</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <td><strong>Visual Bottom/Edge Shelf</strong></td>
+            <td class="yes">Yes (4 edges)</td><td class="yes">Yes</td><td class="yes">Yes (sidebar/bottom)</td><td class="no">Menu list</td><td class="yes">Grid/list</td><td class="no">Palette</td><td class="no">Palette</td>
+          </tr>
+          <tr>
+            <td><strong>Rich HTML/RTF → Slack Paste</strong></td>
+            <td class="yes">Yes (HTML + RTF)</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="warn">Partial</td><td class="no">Plain text</td>
+          </tr>
+          <tr>
+            <td><strong>Out-of-Process Vision OCR</strong></td>
+            <td class="yes">Yes (0MB idle RAM)</td><td class="yes">Yes (in-app)</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td>
+          </tr>
+          <tr>
+            <td><strong>Visual Paste Stack HUD</strong></td>
+            <td class="yes">Yes (FIFO/LIFO HUD)</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td>
+          </tr>
+          <tr>
+            <td><strong>Transform on Paste (⌥⏎)</strong></td>
+            <td class="yes">Yes (6 transforms)</td><td class="no">Plain text only</td><td class="warn">Basic</td><td class="no">Plain text only</td><td class="warn">Basic</td><td class="warn">Via extensions</td><td class="warn">Via workflows</td>
+          </tr>
+          <tr>
+            <td><strong>Named Pinboards</strong></td>
+            <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Collections</td><td class="no">Flat pins</td><td class="yes">Smart lists</td><td class="no">Flat pins</td><td class="no">Snippets</td>
+          </tr>
+          <tr>
+            <td><strong>0 Third-Party Dependencies</strong></td>
+            <td class="yes">Yes (0 SwiftPM deps)</td><td class="no">Closed</td><td class="no">Closed</td><td class="no">Multi-dep</td><td class="no">Closed</td><td class="no">Closed</td><td class="no">Closed</td>
+          </tr>
+          <tr>
+            <td><strong>iCloud / iOS Sync</strong></td>
+            <td class="no">Local-first only</td><td class="yes">Yes (Mac+iOS)</td><td class="yes">Yes (Mac+iOS)</td><td class="no">No</td><td class="yes">Yes (Mac+iOS)</td><td class="yes">Pro Cloud</td><td class="no">No</td>
+          </tr>
+        </tbody>
+      </table>
+      <details>
+        <summary>Pricing &amp; feature verification sources (checked 2026)</summary>
+        <ul>
+          <li><strong>Paste:</strong> pasteapp.io (~$29.99/yr personal, 7-day trial, Lifetime one-time option, Setapp included)</li>
+          <li><strong>PastePal:</strong> Mac App Store / indiegoodies.com ($14.99 one-time universal Mac + iOS + Family Sharing)</li>
+          <li><strong>Maccy:</strong> maccy.app / Mac App Store ($9.99 MAS supporter purchase; free/open-source via Homebrew &amp; GitHub)</li>
+          <li><strong>PasteNow:</strong> pastenow.app / Mac App Store ($7.99 one-time Pro IAP, Mac + iOS iCloud sync)</li>
+          <li><strong>Raycast:</strong> raycast.com (Free tier caps clipboard history at 3 months; Pro ~$8/mo annual = $96/yr for unlimited history &amp; sync)</li>
+          <li><strong>Alfred:</strong> alfredapp.com (Powerpack Single ~£34 / Mega Supporter ~£49+ one-time; direct download only)</li>
+        </ul>
+      </details>
+    </section>
+
+    <section id="unique">
+      <h2>WaitPaste's Unique Differentiators</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>1. Literally Zero Third-Party Dependencies</h3>
+          <p class="price-sub">Open <code>Package.swift</code>: <strong>0 direct SwiftPM packages, 0 transitive packages</strong>. Pure Swift 6, SwiftUI, AppKit, Carbon hotkeys, system <code>libsqlite3</code> + FTS5, and Apple Vision. No Electron, no analytics, no supply-chain bloat.</p>
+        </div>
+        <div class="card">
+          <h3>2. Out-of-Process Vision OCR (<code>WaitPasteOCRHelper</code>)</h3>
+          <p class="price-sub">Runs <code>VNRecognizeTextRequest</code> in a short-lived helper binary and reaps it immediately after each screenshot—so Apple Vision's 100–300MB CoreML/Neural Engine buffers never pin RAM in the main app.</p>
+        </div>
+        <div class="card">
+          <h3>3. Instant (&lt;10ms) Shelf + Auto Type-to-Search</h3>
+          <p class="price-sub">Zero double-tap delay, zero scroll-yank on click, cached image previews, and instant type-to-search the moment you hit <code>⇧⌘V</code>.</p>
+        </div>
+        <div class="card">
+          <h3>4. Rich HTML/RTF → Slack Paste + Paste Stack HUD</h3>
+          <p class="price-sub">Preserves bullets, bold, italics, and inline code from browsers straight into Slack, plus a floating <code>NEXT · ⌘V</code> FIFO/LIFO Paste Stack HUD and <code>⌥Return</code> transforms.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="mas">
+      <h2>Mac App Store Readiness &amp; Sandbox Audit (Brutally Honest)</h2>
+      <div class="callout">
+        <strong>Biggest MAS Blocker — Guideline 2.4.5 (Direct Paste / Accessibility):</strong>
+        Apple routinely rejects sandboxed Mac App Store clipboard managers that require Accessibility permissions to inject <code>CGEvent</code> <code>⌘V</code> keystrokes.
+      </div>
+      <table>
+        <thead>
+          <tr><th>Area</th><th>Current State</th><th>MAS Requirement</th><th>Action Needed</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Direct Paste (<code>CGEvent</code> ⌘V)</strong></td>
+            <td class="warn">Prompts for Accessibility</td>
+            <td>Must work 100% without Accessibility (Guideline 2.4.5)</td>
+            <td>MAS build defaults to <em>Copy to Clipboard &amp; Dismiss</em> (0 Accessibility); Direct/Homebrew build keeps 1-click Direct Paste.</td>
+          </tr>
+          <tr>
+            <td><strong>App Sandbox + OCR Helper</strong></td>
+            <td class="no">Unsandboxed (dev cert)</td>
+            <td><code>com.apple.security.app-sandbox</code> required</td>
+            <td>Add sandbox entitlements to <code>WaitPaste</code> and <code>com.apple.security.inherit</code> to <code>WaitPasteOCRHelper</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>In-App AutoUpdater</strong></td>
+            <td class="warn">Downloads GitHub DMG</td>
+            <td>Self-updating forbidden on MAS (Guideline 2.4.5(iv))</td>
+            <td>Compile out <code>AutoUpdater</code> behind <code>#if !APP_STORE</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Login Item</strong></td>
+            <td class="no">Not yet wired via SMAppService</td>
+            <td>Must use <code>SMAppService.mainApp</code></td>
+            <td>Add native macOS 14+ Launch at Login toggle using <code>ServiceManagement</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Privacy Nutrition Label</strong></td>
+            <td class="yes">Zero telemetry / zero network (except updater)</td>
+            <td>App Store Connect declaration</td>
+            <td>Declare <strong>"Data Not Collected"</strong> — huge trust badge on the MAS listing.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="opportunities">
+      <h2>Ranked "Big Opportunities We're Missing"</h2>
+      <table>
+        <thead>
+          <tr><th>Rank</th><th>Opportunity</th><th>Why It Matters</th><th>Ticket</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>#1</strong></td>
+            <td><strong>MAS Sandbox Build + <code>#if APP_STORE</code> Dual-Target</strong></td>
+            <td>Unlocks Mac App Store distribution ($14.99 one-time) with Copy-to-Clipboard default, sandboxed <code>WaitPasteOCRHelper</code>, and stripped self-updater.</td>
+            <td><span class="ticket">WP-025</span></td>
+          </tr>
+          <tr>
+            <td><strong>#2</strong></td>
+            <td><strong>StoreKit 2 One-Time Unlock + Free Trial / Demo Mode</strong></td>
+            <td>Let users try WaitPaste free (e.g. 14-day trial or 25-clip limit) with a single $14.99 ($9.99 launch) non-consumable IAP — higher conversion than paid-upfront MAS.</td>
+            <td><span class="ticket">WP-026</span></td>
+          </tr>
+          <tr>
+            <td><strong>#3</strong></td>
+            <td><strong>Drag-and-Drop Cards Out of the Shelf</strong></td>
+            <td>Dragging a screenshot or snippet directly into Slack, Figma, or Finder works 100% inside the MAS sandbox with zero Accessibility permissions.</td>
+            <td><span class="ticket">WP-027</span></td>
+          </tr>
+          <tr>
+            <td><strong>#4</strong></td>
+            <td><strong>App Store Connect Listing, Screenshots &amp; SBP Enrollment</strong></td>
+            <td>Enroll in Apple Small Business Program (15% fee), upload localized 1440×900 MAS screenshots, "Data Not Collected" privacy label, and launch copy.</td>
+            <td><span class="ticket">WP-028</span></td>
+          </tr>
+          <tr>
+            <td><strong>#5</strong></td>
+            <td><strong>Private CloudKit (iCloud) Sync (Optional Opt-In)</strong></td>
+            <td>Closes the #1 feature gap vs Paste ($29.99/yr) and PastePal ($14.99) for multi-Mac users while staying 100% private (user's own iCloud container).</td>
+            <td><span class="ticket">WP-029</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

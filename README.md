@@ -28,13 +28,13 @@
 
 ## Features
 
-- **Floating Dark-Glass Shelf (`⇧⌘V`)** — Opens over full-screen apps and Spaces on your active monitor without switching desktops.
+- **Floating Dark-Glass Shelf (`⇧⌘V`)** — Opens over full-screen apps and Spaces on your active monitor without switching desktops. Just start typing anywhere to search immediately.
 - **Instant Type Filtering (`⌃1`–`⌃4` & `Tab`)** — Jump straight to **Clipboard**, **Code**, **Text**, or **Screenshots**, plus secondary filters for Links, Images, and Files.
 - **Pinboards (`⌘[` / `⌘]` & `⌘P`)** — Keep permanent collections like **Snippets** and **Links** that never expire with history pruning.
-- **Background Vision OCR** — Automatically reads text inside copied screenshots so you can search words *inside* an image.
+- **Out-of-Process Vision OCR** — Automatically reads text inside copied screenshots in a short-lived helper process (`WaitPasteOCRHelper`) so you can search words *inside* an image with zero lingering Vision RAM overhead.
 - **Paste Stack (Sequential Multi-Paste)** — Copy multiple fields in a row, then paste them one by one from a floating `NEXT · ⌘V` HUD (click any item or press **Paste Next**).
 - **Quick Look & Inline Edit** — Press **`Space`** for an expanded preview or **`⌘E`** to edit text before pasting.
-- **Transform on Paste (`⌥Return`) & Slack-Aware RTF** — Trim, unwrap lines, pretty-print JSON, base64-decode, slugify, wrap in code fences, and automatically paste clean RTF into Slack.
+- **Rich HTML/RTF & Slack-Aware Paste (`⌥Return`)** — Preserves bullets, bold, italics, and inline code from browsers straight into Slack (`⇧Return` for plain text), plus Transform on Paste (trim, unwrap lines, pretty-print JSON, base64-decode, slugify, wrap in code fences).
 - **Local-First & Private** — Stored locally in SQLite + FTS5 (`~/Library/Application Support/WaitPaste/`). Automatically ignores password managers (1Password, Bitwarden, Apple Passwords) and concealed/transient clipboard items.
 - **Customizable & Auto-Updating** — Pick your copy sound (6 built-in sounds + Mute), menu bar icon, and dock edge in **Preferences (`⌘,`)**. Checks for updates automatically every hour and installs them in the background.
 
