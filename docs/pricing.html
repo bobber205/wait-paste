@@ -151,12 +151,12 @@
         </ul>
       </div>
       <div class="card">
-        <span class="pill">Commercial Channel Strategy</span>
-        <div class="price-big" style="font-size:32px; margin-top:14px;">MAS Paid First</div>
-        <div class="price-sub">No free Homebrew cannibalization of the paid MAS app.</div>
+        <span class="pill">MAS-Only Channel Strategy</span>
+        <div class="price-big" style="font-size:32px; margin-top:14px;">100% App Store</div>
+        <div class="price-sub">Single clean sandboxed build — no dual-target maintenance or free Homebrew cannibalization.</div>
         <ul>
-          <li><strong>Mac App Store ($14.99 once):</strong> Primary distribution channel with 1-click install, Family Sharing &amp; StoreKit 2 unlock</li>
-          <li><strong>Homebrew / Direct:</strong> Retire free full-feature cask at MAS launch (or ship a separate paid/licensed Direct build for 1-click <code>CGEvent</code> Direct Paste)</li>
+          <li><strong>Mac App Store ($14.99 once):</strong> Exclusive distribution with 1-click install, Family Sharing &amp; StoreKit 2 unlock</li>
+          <li><strong>Removed non-MAS code:</strong> Delete <code>CGEvent</code> Direct Paste / Accessibility prompts, GitHub <code>AutoUpdater</code>, and retire the free Homebrew cask</li>
         </ul>
       </div>
     </section>
@@ -332,85 +332,103 @@
     </section>
 
     <section id="mas">
-      <h2>Mac App Store Readiness &amp; Sandbox Audit (Brutally Honest)</h2>
-      <div class="callout">
-        <strong>Biggest MAS Blocker — Guideline 2.4.5 (Direct Paste / Accessibility):</strong>
-        Apple routinely rejects sandboxed Mac App Store clipboard managers that require Accessibility permissions to inject <code>CGEvent</code> <code>⌘V</code> keystrokes.
+      <h2>Mac App Store Readiness — Clean MAS-Only Plan</h2>
+      <div class="callout" style="border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.08);">
+        <strong>Simpler Decision — Delete Non-MAS Code:</strong>
+        Instead of maintaining dual builds (<code>#if APP_STORE</code>), we remove all non-MAS-compatible features so the entire app is 100% sandboxed, zero-Accessibility, and passes App Review Guideline 2.4.5 cleanly.
       </div>
       <table>
         <thead>
-          <tr><th>Area</th><th>Current State</th><th>MAS Requirement</th><th>Action Needed</th></tr>
+          <tr><th>Area</th><th>Current State</th><th>MAS-Only Action</th></tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>Direct Paste (<code>CGEvent</code> ⌘V)</strong></td>
             <td class="warn">Prompts for Accessibility</td>
-            <td>Must work 100% without Accessibility (Guideline 2.4.5)</td>
-            <td>MAS build defaults to <em>Copy to Clipboard &amp; Dismiss</em> (0 Accessibility); Direct/Homebrew build keeps 1-click Direct Paste.</td>
+            <td><strong>Remove completely.</strong> Replace with instant <em>Copy to Clipboard &amp; Dismiss</em> (press <code>⌘V</code>) + <strong>drag-and-drop cards</strong>. Zero Accessibility prompts.</td>
           </tr>
           <tr>
             <td><strong>App Sandbox + OCR Helper</strong></td>
             <td class="no">Unsandboxed (dev cert)</td>
-            <td><code>com.apple.security.app-sandbox</code> required</td>
-            <td>Add sandbox entitlements to <code>WaitPaste</code> and <code>com.apple.security.inherit</code> to <code>WaitPasteOCRHelper</code>.</td>
+            <td>Enable <code>com.apple.security.app-sandbox</code> on <code>WaitPaste</code> and <code>com.apple.security.inherit</code> on <code>WaitPasteOCRHelper</code>.</td>
           </tr>
           <tr>
             <td><strong>In-App AutoUpdater</strong></td>
             <td class="warn">Downloads GitHub DMG</td>
-            <td>Self-updating forbidden on MAS (Guideline 2.4.5(iv))</td>
-            <td>Compile out <code>AutoUpdater</code> behind <code>#if !APP_STORE</code>.</td>
+            <td><strong>Delete <code>AutoUpdater.swift</code>.</strong> The Mac App Store handles all updates automatically.</td>
+          </tr>
+          <tr>
+            <td><strong>Homebrew / Direct DMG</strong></td>
+            <td class="warn">Free cask live</td>
+            <td><strong>Retire free cask</strong> at MAS launch so there's zero cannibalization of the $14.99 store listing.</td>
           </tr>
           <tr>
             <td><strong>Login Item</strong></td>
             <td class="no">Not yet wired via SMAppService</td>
-            <td>Must use <code>SMAppService.mainApp</code></td>
-            <td>Add native macOS 14+ Launch at Login toggle using <code>ServiceManagement</code>.</td>
+            <td>Add native macOS 14+ Launch at Login toggle using <code>SMAppService.mainApp</code>.</td>
           </tr>
           <tr>
             <td><strong>Privacy Nutrition Label</strong></td>
-            <td class="yes">Zero telemetry / zero network (except updater)</td>
-            <td>App Store Connect declaration</td>
-            <td>Declare <strong>"Data Not Collected"</strong> — huge trust badge on the MAS listing.</td>
+            <td class="yes">Zero telemetry / zero network</td>
+            <td>Declare <strong>"Data Not Collected"</strong> — displays Apple's clean trust badge directly on the MAS listing.</td>
           </tr>
         </tbody>
       </table>
     </section>
 
     <section id="opportunities">
-      <h2>Ranked "Big Opportunities We're Missing"</h2>
+      <h2>Ranked Pre-Launch &amp; Post-Launch Priorities</h2>
       <table>
         <thead>
-          <tr><th>Rank</th><th>Opportunity</th><th>Why It Matters</th><th>Ticket</th></tr>
+          <tr><th>Rank</th><th>Item</th><th>Why It Matters</th><th>Ticket</th></tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>#1</strong></td>
-            <td><strong>MAS Sandbox Build + <code>#if APP_STORE</code> Dual-Target</strong></td>
-            <td>Unlocks Mac App Store distribution ($14.99 one-time) with Copy-to-Clipboard default, sandboxed <code>WaitPasteOCRHelper</code>, and stripped self-updater.</td>
-            <td><span class="ticket">WP-025</span></td>
+            <td><strong>Apple Developer Program ($99/yr) &amp; App Store Connect Setup</strong></td>
+            <td>Required for MAS publishing, StoreKit 2, Small Business Program (15% fee), and signing certs. Break-even is 8 sales/year at $14.99.</td>
+            <td><span class="ticket">WP-030</span></td>
           </tr>
           <tr>
             <td><strong>#2</strong></td>
-            <td><strong>StoreKit 2 One-Time Unlock + Free Trial / Demo Mode</strong></td>
-            <td>Let users try WaitPaste free (e.g. 14-day trial or 25-clip limit) with a single $14.99 ($9.99 launch) non-consumable IAP — higher conversion than paid-upfront MAS.</td>
-            <td><span class="ticket">WP-026</span></td>
+            <td><strong>Sandboxed MAS-Only Build (Remove Non-MAS Code)</strong></td>
+            <td>Delete <code>CGEvent</code> Direct Paste &amp; <code>AutoUpdater</code>, sandbox <code>WaitPasteOCRHelper</code>, add <code>SMAppService</code> Launch at Login.</td>
+            <td><span class="ticket">WP-025</span></td>
           </tr>
           <tr>
             <td><strong>#3</strong></td>
-            <td><strong>Drag-and-Drop Cards Out of the Shelf</strong></td>
-            <td>Dragging a screenshot or snippet directly into Slack, Figma, or Finder works 100% inside the MAS sandbox with zero Accessibility permissions.</td>
-            <td><span class="ticket">WP-027</span></td>
+            <td><strong>StoreKit 2 One-Time Unlock + Free Trial / Demo Mode</strong></td>
+            <td>Free download with a 14-day trial (or 25-clip demo cap) and a single $14.99 ($9.99 launch) non-consumable IAP.</td>
+            <td><span class="ticket">WP-026</span></td>
           </tr>
           <tr>
             <td><strong>#4</strong></td>
-            <td><strong>App Store Connect Listing, Screenshots &amp; SBP Enrollment</strong></td>
-            <td>Enroll in Apple Small Business Program (15% fee), upload localized 1440×900 MAS screenshots, "Data Not Collected" privacy label, and launch copy.</td>
-            <td><span class="ticket">WP-028</span></td>
+            <td><strong>Drag-and-Drop Cards Out of the Shelf</strong></td>
+            <td>Replaces Direct Paste smoothly: drag screenshots, snippets, or links straight into Slack, Figma, or Finder with zero Accessibility permissions.</td>
+            <td><span class="ticket">WP-027</span></td>
           </tr>
           <tr>
             <td><strong>#5</strong></td>
-            <td><strong>Private CloudKit (iCloud) Sync (Optional Opt-In)</strong></td>
-            <td>Closes the #1 feature gap vs Paste ($29.99/yr) and PastePal ($14.99) for multi-Mac users while staying 100% private (user's own iCloud container).</td>
+            <td><strong>Privacy Policy, Support URL &amp; App Review Notes</strong></td>
+            <td>Required MAS URLs + clear Guideline 2.4.5 reviewer notes confirming zero Accessibility usage.</td>
+            <td><span class="ticket">WP-032</span></td>
+          </tr>
+          <tr>
+            <td><strong>#6</strong></td>
+            <td><strong>MAS Listing, 1440×900 Screenshots &amp; SBP (15%)</strong></td>
+            <td>Enroll in Small Business Program, upload localized screenshots, and publish "Data Not Collected" privacy nutrition label.</td>
+            <td><span class="ticket">WP-028</span></td>
+          </tr>
+          <tr>
+            <td><strong>#7</strong></td>
+            <td><strong>Retire Free Homebrew Cask at MAS Launch</strong></td>
+            <td>Point <code>README.md</code> to the Mac App Store as the single install channel with no free cannibalization.</td>
+            <td><span class="ticket">WP-031</span></td>
+          </tr>
+          <tr>
+            <td><strong>#8</strong></td>
+            <td><strong>Optional Private CloudKit (iCloud) Sync</strong></td>
+            <td>Closes the #1 feature gap vs Paste ($29.99/yr) and PastePal ($14.99) for multi-Mac users while staying 100% private.</td>
             <td><span class="ticket">WP-029</span></td>
           </tr>
         </tbody>
