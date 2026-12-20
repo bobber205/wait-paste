@@ -20,12 +20,13 @@ Apple App Review (Guideline 2.4.5) requires Mac App Store apps to run inside App
 ## What
 - Add `#if APP_STORE` build configuration in `Package.swift` / `build.sh`.
 - Add `com.apple.security.app-sandbox` entitlement to `WaitPaste` and `com.apple.security.inherit` to `WaitPasteOCRHelper`.
-- In `#if APP_STORE`: default paste action to **Copy to Clipboard & Dismiss** (zero Accessibility prompt), compile out `AutoUpdater`, and wire Launch at Login via `SMAppService.mainApp`.
+- Implement **Paste-style opt-in Direct Paste**: keep Direct Paste **OFF by default**, clearly labeled optional in Preferences, gracefully falling back to **Copy to Clipboard & Dismiss** if denied (note: some reviewers approve this, while some push back under Guideline 2.4.5 — fallback ensures core functionality always works without Accessibility).
+- Remove/compile out `AutoUpdater`, and wire Launch at Login via `SMAppService.mainApp`.
 
 ## Acceptance criteria
-- [ ] Sandboxed `#if APP_STORE` build launches cleanly, captures clipboard items, and runs `WaitPasteOCRHelper` without sandbox violations.
-- [ ] Direct/Homebrew build remains unchanged with 1-click Direct Paste and hourly GitHub `AutoUpdater`.
-- [ ] `AutoUpdater` is completely excluded from the `#if APP_STORE` binary.
+- [ ] Sandboxed MAS build launches cleanly, captures clipboard items, and runs `WaitPasteOCRHelper` without sandbox violations.
+- [ ] Direct Paste is OFF by default and clearly labeled optional in Preferences; denying Accessibility never prompts on launch or breaks Copy to Clipboard.
+- [ ] `AutoUpdater` is completely excluded from the MAS binary.
 
 ## Verification
 

@@ -156,7 +156,7 @@
         <div class="price-sub">Single clean sandboxed build — no dual-target maintenance or free Homebrew cannibalization.</div>
         <ul>
           <li><strong>Mac App Store ($14.99 once):</strong> Exclusive distribution with 1-click install, Family Sharing &amp; StoreKit 2 unlock</li>
-          <li><strong>Removed non-MAS code:</strong> Delete <code>CGEvent</code> Direct Paste / Accessibility prompts, GitHub <code>AutoUpdater</code>, and retire the free Homebrew cask</li>
+          <li><strong>Paste-style opt-in Direct Paste:</strong> OFF by default in Preferences; gracefully falls back to Copy to Clipboard if denied (no mandatory Accessibility)</li>
         </ul>
       </div>
     </section>
@@ -345,7 +345,7 @@
           <tr>
             <td><strong>Direct Paste (<code>CGEvent</code> ⌘V)</strong></td>
             <td class="warn">Prompts for Accessibility</td>
-            <td><strong>Remove completely.</strong> Replace with instant <em>Copy to Clipboard &amp; Dismiss</em> (press <code>⌘V</code>) + <strong>drag-and-drop cards</strong>. Zero Accessibility prompts.</td>
+            <td><strong>Paste-style opt-in:</strong> Keep Direct Paste <strong>OFF by default</strong>, clearly labeled optional in Preferences, gracefully falling back to <em>Copy to Clipboard &amp; Dismiss</em> if denied. <em>(Note: some reviewers approve this; some push back under Guideline 2.4.5.)</em></td>
           </tr>
           <tr>
             <td><strong>App Sandbox + OCR Helper</strong></td>
@@ -391,8 +391,8 @@
           </tr>
           <tr>
             <td><strong>#2</strong></td>
-            <td><strong>Sandboxed MAS-Only Build (Remove Non-MAS Code)</strong></td>
-            <td>Delete <code>CGEvent</code> Direct Paste &amp; <code>AutoUpdater</code>, sandbox <code>WaitPasteOCRHelper</code>, add <code>SMAppService</code> Launch at Login.</td>
+            <td><strong>Sandboxed MAS Build (Opt-In Direct Paste + Remove AutoUpdater)</strong></td>
+            <td>Sandbox <code>WaitPaste</code> + <code>WaitPasteOCRHelper</code>, delete <code>AutoUpdater</code>, add <code>SMAppService</code> Launch at Login, and keep Direct Paste OFF by default (graceful fallback to Copy to Clipboard).</td>
             <td><span class="ticket">WP-025</span></td>
           </tr>
           <tr>

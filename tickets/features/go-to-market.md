@@ -9,7 +9,7 @@ updated: 2026-12-20
 Track launch-only and Mac App Store commercialization tasks separately from core engineering work so WaitPaste ships with `$14.99 once ($9.99 launch) · 0 subscriptions · 0 tiers · all your Macs`.
 
 ## Scope
-MAS App Sandbox build (`#if APP_STORE` Copy-to-Clipboard default + sandboxed `WaitPasteOCRHelper` + stripped self-updater), StoreKit 2 one-time unlock / Free Trial, drag-and-drop cards, App Store Connect listing + Small Business Program (15%), and optional private CloudKit sync.
+MAS App Sandbox build (sandboxed `WaitPasteOCRHelper`, remove `AutoUpdater`, `SMAppService` Launch at Login, **Paste-style opt-in Direct Paste** OFF by default with graceful Copy-to-Clipboard fallback), StoreKit 2 one-time unlock / Free Trial, drag-and-drop cards, App Store Connect listing + Small Business Program (15%), and optional private CloudKit sync.
 
 ## Notes
 See `docs/pricing.html` and `docs/PITCH.md` for the full market study, competitor matrix, and launch copy.
