@@ -126,7 +126,7 @@ struct PreferencesView: View {
     @AppStorage("compactMode") private var compactMode = false
     @AppStorage("copySound") private var copySound = "04-subtle-chime"
     @AppStorage("muteCopySound") private var muteCopySound = false
-    @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-clipboard-spark"
+    @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-glass-stack"
     @AppStorage("autoInstallUpdates") private var autoInstallUpdates = true
     @AppStorage("retentionDays") private var retentionDays = 30
     @AppStorage("maxItems") private var maxItems = 1000
@@ -163,10 +163,12 @@ struct PreferencesView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "doc.on.clipboard.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color(red: 0.38, green: 0.65, blue: 0.98))
+            HStack(spacing: 10) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 30, height: 30)
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 VStack(alignment: .leading, spacing: 0) {
                     Text("WaitPaste")
                         .font(.system(size: 13.5, weight: .bold))
@@ -475,9 +477,9 @@ struct PreferencesView: View {
     }
 
     private let menuBarIconOptions: [(id: String, label: String)] = [
+        ("menubar-glass-stack", "Glass Stack"),
         ("menubar-stacked-cards", "Stacked"),
         ("menubar-clipboard-spark", "Spark"),
-        ("menubar-paste-layers", "Layers"),
         ("sf-clipboard", "System")
     ]
 

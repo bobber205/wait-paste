@@ -181,7 +181,7 @@ final class AppController: ObservableObject {
 @main
 struct WaitPasteApp: App {
     @StateObject private var controller = AppController()
-    @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-clipboard-spark"
+    @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-glass-stack"
 
     private var menuBarNSImage: NSImage? {
         guard menuBarIcon != "sf-clipboard",
