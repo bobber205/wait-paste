@@ -34,7 +34,7 @@ Each app is shipping **standalone** on the Mac App Store (no "Wait* Mac Pack" bu
 
 ## Acceptance criteria
 - [ ] Final standalone name chosen and verified available on the Mac App Store.
-- [ ] Fresh icon (no `W`/`Wait*` branding) installed and rebuilt cleanly.
+- [x] Fresh icon (no `W`/`Wait*` branding) installed and rebuilt cleanly.
 - [ ] All user-facing strings, bundle ID, IAP ID, and GTM docs updated to the new name.
 
 ## Verification
