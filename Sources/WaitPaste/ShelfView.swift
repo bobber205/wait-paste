@@ -13,11 +13,12 @@ struct ShelfView: View {
     }
 
     var body: some View {
-        Group {
+        ZStack(alignment: isVertical ? .center : .bottom) {
+            fullShelf
+                .opacity(viewModel.isDragging ? 0 : 1)
+                .allowsHitTesting(!viewModel.isDragging)
             if viewModel.isDragging {
                 chibiDragBar
-            } else {
-                fullShelf
             }
         }
         .preferredColorScheme(.dark)
