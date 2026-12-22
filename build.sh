@@ -43,8 +43,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>WaitPaste</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.33</string>
-<key>CFBundleVersion</key><string>34</string>>>
+<key>CFBundleShortVersionString</key><string>0.1.34</string>
+<key>CFBundleVersion</key><string>35</string>
 <key>WaitPasteGitSHA</key><string>${GIT_SHA}</string>
 <key>WaitPasteBuildDate</key><string>${BUILD_DATE}</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
@@ -52,6 +52,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
+plutil -lint "$APP/Contents/Info.plist"
 SIGN_IDENTITY="-"
 if security find-identity -v -p codesigning 2>/dev/null | grep -q '"WaitPaste Dev"'; then
     SIGN_IDENTITY="WaitPaste Dev"
