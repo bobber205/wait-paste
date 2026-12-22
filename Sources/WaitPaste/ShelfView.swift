@@ -12,8 +12,18 @@ struct ShelfView: View {
         return edge == .left || edge == .right
     }
 
+    private var chibiAlignment: Alignment {
+        let edge = ShelfEdge(rawValue: shelfEdgeRaw) ?? .bottom
+        switch edge {
+        case .top: return .top
+        case .bottom: return .bottom
+        case .left: return .leading
+        case .right: return .trailing
+        }
+    }
+
     var body: some View {
-        ZStack(alignment: isVertical ? .center : .bottom) {
+        ZStack(alignment: chibiAlignment) {
             fullShelf
                 .opacity(viewModel.isDragging ? 0 : 1)
                 .allowsHitTesting(!viewModel.isDragging)
@@ -49,7 +59,7 @@ struct ShelfView: View {
         .clipShape(Capsule())
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
         .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isVertical ? .center : .bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: chibiAlignment)
         .padding(8)
     }
 
@@ -496,9 +506,36 @@ private final class CardDragNSView: NSView, NSDraggingSource {
         }
 
         let di = NSDraggingItem(pasteboardWriter: pbWriter)
-        let iconImg = NSApp.applicationIconImage
-        di.setDraggingFrame(NSRect(x: bounds.midX - 24, y: bounds.midY - 24, width: 48, height: 48), contents: iconImg)
+        let previewText = (item.plainText ?? item.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !previewText.isEmpty, let ghost = Self.makeTextDragGhost(text: previewText) {
+            di.setDraggingFrame(NSRect(x: bounds.midX - ghost.size.width / 2, y: bounds.midY - ghost.size.height / 2, width: ghost.size.width, height: ghost.size.height), contents: ghost)
+        } else {
+            let iconImg = NSApp.applicationIconImage
+            di.setDraggingFrame(NSRect(x: bounds.midX - 24, y: bounds.midY - 24, width: 48, height: 48), contents: iconImg)
+        }
         return [di]
+    }
+
+    private static func makeTextDragGhost(text: String) -> NSImage? {
+        let size = NSSize(width: 210, height: 54)
+        let img = NSImage(size: size)
+        img.lockFocus()
+        let rect = NSRect(origin: .zero, size: size)
+        let path = NSBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 1), xRadius: 10, yRadius: 10)
+        NSColor(red: 0.14, green: 0.16, blue: 0.21, alpha: 0.94).setFill()
+        path.fill()
+        NSColor.white.withAlphaComponent(0.22).setStroke()
+        path.lineWidth = 1
+        path.stroke()
+
+        let snippet = String(text.prefix(64)).replacingOccurrences(of: "\n", with: " ")
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 11.5, weight: .medium),
+            .foregroundColor: NSColor.white.withAlphaComponent(0.92)
+        ]
+        (snippet as NSString).draw(in: rect.insetBy(dx: 12, dy: 10), withAttributes: attrs)
+        img.unlockFocus()
+        return img
     }
 }
 
