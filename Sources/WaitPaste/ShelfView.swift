@@ -13,6 +13,46 @@ struct ShelfView: View {
     }
 
     var body: some View {
+        Group {
+            if viewModel.isDragging {
+                chibiDragBar
+            } else {
+                fullShelf
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private var chibiDragBar: some View {
+        HStack(spacing: 8) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 20, height: 20)
+                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            Text("PasteDeck")
+                .font(.system(size: 12.5, weight: .bold))
+                .foregroundStyle(.white)
+            Text("· Drop anywhere")
+                .font(.system(size: 11.5))
+                .foregroundStyle(.white.opacity(0.65))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(
+            ZStack {
+                VisualEffectBackdrop()
+                Color(red: 0.11, green: 0.13, blue: 0.16).opacity(0.88)
+            }
+        )
+        .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+        .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isVertical ? .center : .bottom)
+        .padding(8)
+    }
+
+    private var fullShelf: some View {
         VStack(spacing: 12) {
             if isVertical {
                 verticalTopBar
@@ -36,7 +76,6 @@ struct ShelfView: View {
                 .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.5), radius: 24, y: 12)
-        .preferredColorScheme(.dark)
     }
 
     private var verticalTopBar: some View {
@@ -301,6 +340,9 @@ struct ShelfView: View {
     }
 
     private func makeDragItemProvider(for item: ClipItem) -> NSItemProvider {
+        DispatchQueue.main.async {
+            viewModel.beginDrag()
+        }
         if item.kind == .file, let paths = item.plainText {
             let firstPath = paths.split(separator: "\n").first.map(String.init) ?? paths
             return NSItemProvider(object: URL(fileURLWithPath: firstPath) as NSURL)

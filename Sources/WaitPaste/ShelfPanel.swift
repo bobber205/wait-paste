@@ -7,6 +7,8 @@ public final class ShelfPanelController {
     private let viewModel: ShelfViewModel
     private var panel: KeyablePanel?
     private var globalClickMonitor: Any?
+    private var globalMouseUpMonitor: Any?
+    private var localMouseUpMonitor: Any?
     private var localKeyMonitor: Any?
     public private(set) var previousApp: NSRunningApplication?
 
@@ -16,6 +18,37 @@ public final class ShelfPanelController {
 
     public init(viewModel: ShelfViewModel) {
         self.viewModel = viewModel
+        self.viewModel.onBeginDrag = { [weak self] in
+            self?.installDragEndMonitors()
+        }
+    }
+
+    private func installDragEndMonitors() {
+        removeDragEndMonitors()
+        let finish: () -> Void = { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.removeDragEndMonitors()
+                self?.viewModel.endDrag()
+            }
+        }
+        globalMouseUpMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseUp) { _ in
+            finish()
+        }
+        localMouseUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { event in
+            finish()
+            return event
+        }
+    }
+
+    private func removeDragEndMonitors() {
+        if let globalMouseUpMonitor {
+            NSEvent.removeMonitor(globalMouseUpMonitor)
+            self.globalMouseUpMonitor = nil
+        }
+        if let localMouseUpMonitor {
+            NSEvent.removeMonitor(localMouseUpMonitor)
+            self.localMouseUpMonitor = nil
+        }
     }
 
     public func toggle() {
@@ -79,6 +112,8 @@ public final class ShelfPanelController {
 
     public func hide() {
         removeMonitors()
+        removeDragEndMonitors()
+        viewModel.endDrag()
         panel?.orderOut(nil)
     }
 

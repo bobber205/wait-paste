@@ -41,6 +41,19 @@ public final class ShelfViewModel: ObservableObject {
     public var onTogglePasteStack: (() -> Void)?
     public var onOpenPreferences: (() -> Void)?
     @Published public var isPasteStackActive = false
+    @Published public var isDragging = false
+    public var onBeginDrag: (() -> Void)?
+
+    public func beginDrag() {
+        guard !isDragging else { return }
+        isDragging = true
+        onBeginDrag?()
+    }
+
+    public func endDrag() {
+        guard isDragging else { return }
+        isDragging = false
+    }
 
     public init(store: ClipboardStore) {
         self.store = store
