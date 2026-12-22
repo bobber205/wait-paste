@@ -20,7 +20,12 @@ public final class ShelfPanelController {
     public init(viewModel: ShelfViewModel) {
         self.viewModel = viewModel
         self.viewModel.onBeginDrag = { [weak self] in
+            self?.panel?.ignoresMouseEvents = true
             self?.installDragEndMonitors()
+        }
+        self.viewModel.onEndDrag = { [weak self] in
+            self?.panel?.ignoresMouseEvents = false
+            self?.removeDragEndMonitors()
         }
     }
 
@@ -64,6 +69,7 @@ public final class ShelfPanelController {
         previousApp = NSWorkspace.shared.frontmostApplication
         viewModel.selectedIndex = 0
         viewModel.reload()
+        panel?.ignoresMouseEvents = false
 
         let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens.first
         let visibleFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
@@ -114,6 +120,7 @@ public final class ShelfPanelController {
     public func hide() {
         removeMonitors()
         removeDragEndMonitors()
+        panel?.ignoresMouseEvents = false
         viewModel.endDrag()
         panel?.orderOut(nil)
     }

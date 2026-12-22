@@ -43,6 +43,7 @@ public final class ShelfViewModel: ObservableObject {
     @Published public var isPasteStackActive = false
     @Published public var isDragging = false
     public var onBeginDrag: (() -> Void)?
+    public var onEndDrag: (() -> Void)?
 
     public func beginDrag() {
         guard !isDragging else { return }
@@ -53,6 +54,7 @@ public final class ShelfViewModel: ObservableObject {
     public func endDrag() {
         guard isDragging else { return }
         isDragging = false
+        onEndDrag?()
     }
 
     public init(store: ClipboardStore) {
