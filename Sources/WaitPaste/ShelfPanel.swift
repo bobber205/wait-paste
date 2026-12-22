@@ -10,6 +10,7 @@ public final class ShelfPanelController {
     private var globalMouseUpMonitor: Any?
     private var localMouseUpMonitor: Any?
     private var localKeyMonitor: Any?
+    private var localScrollMonitor: Any?
     public private(set) var previousApp: NSRunningApplication?
 
     public var isVisible: Bool {
@@ -128,6 +129,10 @@ public final class ShelfPanelController {
             guard let self, self.isVisible else { return event }
             return self.handleKeyDown(event) ? nil : event
         }
+        localScrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            guard let self, self.isVisible else { return event }
+            return self.handleScrollWheel(event) ? nil : event
+        }
     }
 
     private func removeMonitors() {
@@ -139,6 +144,45 @@ public final class ShelfPanelController {
             NSEvent.removeMonitor(localKeyMonitor)
             self.localKeyMonitor = nil
         }
+        if let localScrollMonitor {
+            NSEvent.removeMonitor(localScrollMonitor)
+            self.localScrollMonitor = nil
+        }
+    }
+
+    private func handleScrollWheel(_ event: NSEvent) -> Bool {
+        let edgeRaw = UserDefaults.standard.string(forKey: "shelfEdge") ?? ShelfEdge.bottom.rawValue
+        let edge = ShelfEdge(rawValue: edgeRaw) ?? .bottom
+        guard edge == .bottom || edge == .top else { return false }
+
+        let dy = event.scrollingDeltaY
+        let dx = event.scrollingDeltaX
+        guard abs(dy) > abs(dx), dy != 0,
+              let root = panel?.contentView,
+              let scrollView = Self.findHorizontalScrollView(in: root),
+              let docView = scrollView.documentView else {
+            return false
+        }
+
+        let clipView = scrollView.contentView
+        let step: CGFloat = event.hasPreciseScrollingDeltas ? dy * 1.4 : dy * 28.0
+        let maxX = max(0, docView.bounds.width - clipView.bounds.width)
+        let targetX = max(0, min(maxX, clipView.bounds.origin.x - step))
+        clipView.scroll(to: NSPoint(x: targetX, y: clipView.bounds.origin.y))
+        scrollView.reflectScrolledClipView(clipView)
+        return true
+    }
+
+    private static func findHorizontalScrollView(in view: NSView) -> NSScrollView? {
+        if let sv = view as? NSScrollView, let doc = sv.documentView, doc.bounds.width > sv.contentView.bounds.width {
+            return sv
+        }
+        for sub in view.subviews {
+            if let found = findHorizontalScrollView(in: sub) {
+                return found
+            }
+        }
+        return nil
     }
 
     private func handleKeyDown(_ event: NSEvent) -> Bool {
