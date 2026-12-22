@@ -33,7 +33,7 @@ private enum PrefsTab: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .general: return "Startup, system permissions, and build info."
-        case .appearance: return "Customize how WaitPaste looks, behaves, and sounds across your Mac."
+        case .appearance: return "Customize how PasteDeck looks, behaves, and sounds across your Mac."
         case .shortcuts: return "Keyboard shortcuts for opening, filtering, and pasting."
         case .privacy: return "Local-first storage, retention limits, and ignored apps."
         case .updates: return "Version details and update preferences."
@@ -67,7 +67,7 @@ final class PreferencesState: ObservableObject {
             launchAtLogin = SMAppService.mainApp.status == .enabled
         } catch {
             launchAtLogin = SMAppService.mainApp.status == .enabled
-            loginError = "Move WaitPaste.app to /Applications to enable Launch at Login."
+            loginError = "Move PasteDeck.app to /Applications to enable Launch at Login."
         }
     }
 }
@@ -170,7 +170,7 @@ struct PreferencesView: View {
                     .frame(width: 30, height: 30)
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("WaitPaste")
+                    Text("PasteDeck")
                         .font(.system(size: 13.5, weight: .bold))
                         .foregroundStyle(.white)
                     Text("Settings")
@@ -282,7 +282,7 @@ struct PreferencesView: View {
 
     private var appearanceTab: some View {
         VStack(spacing: 12) {
-            PrefsCard("Screen Position", subtitle: "Choose where the WaitPaste shelf appears on your screen") {
+            PrefsCard("Screen Position", subtitle: "Choose where the PasteDeck shelf appears on your screen") {
                 HStack(spacing: 10) {
                     ForEach(ShelfEdge.allCases) { edge in
                         ScreenEdgeCard(edge: edge, isSelected: shelfEdgeRaw == edge.rawValue) {
@@ -365,7 +365,7 @@ struct PreferencesView: View {
 
     private var generalTab: some View {
         VStack(spacing: 12) {
-            PrefsCard("Startup", subtitle: "Launch WaitPaste automatically when you log in") {
+            PrefsCard("Startup", subtitle: "Launch PasteDeck automatically when you log in") {
                 Toggle("Launch at Login", isOn: Binding(
                     get: { state.launchAtLogin },
                     set: { state.setLaunchAtLogin($0) }
@@ -376,7 +376,7 @@ struct PreferencesView: View {
                 }
             }
 
-            PrefsCard("Direct Paste (Optional)", subtitle: "Allow WaitPaste to press ⌘V automatically after picking a card. Without this permission, WaitPaste copies to your clipboard and closes.") {
+            PrefsCard("Direct Paste (Optional)", subtitle: "Allow PasteDeck to press ⌘V automatically after picking a card. Without this permission, PasteDeck copies to your clipboard and closes.") {
                 Button("Open Accessibility Settings…") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
                         NSWorkspace.shared.open(url)
@@ -401,9 +401,9 @@ struct PreferencesView: View {
     }
 
     private var shortcutsTab: some View {
-        PrefsCard("Keyboard Shortcuts", subtitle: "Use WaitPaste without lifting your hands from the keyboard") {
+        PrefsCard("Keyboard Shortcuts", subtitle: "Use PasteDeck without lifting your hands from the keyboard") {
             VStack(spacing: 8) {
-                shortcutRow("⇧ ⌘ V", "Open / close WaitPaste shelf")
+                shortcutRow("⇧ ⌘ V", "Open / close PasteDeck shelf")
                 shortcutRow("←  /  →", "Navigate cards")
                 shortcutRow("Return", "Paste selected card")
                 shortcutRow("⇧ Return", "Paste as plain text")
@@ -633,7 +633,7 @@ public final class PreferencesWindowController {
                     backing: .buffered,
                     defer: false
                 )
-                p.title = "WaitPaste Settings"
+                p.title = "PasteDeck Settings"
                 p.titleVisibility = .hidden
                 p.titlebarAppearsTransparent = true
                 p.isReleasedWhenClosed = false

@@ -38,12 +38,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>local.alexwait.WaitPaste</string>
-<key>CFBundleName</key><string>WaitPaste</string>
+<key>CFBundleDisplayName</key><string>PasteDeck</string>
+<key>CFBundleName</key><string>PasteDeck</string>
 <key>CFBundleExecutable</key><string>WaitPaste</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.27</string>
-<key>CFBundleVersion</key><string>28</string>
+<key>CFBundleShortVersionString</key><string>0.1.28</string>
+<key>CFBundleVersion</key><string>29</string>
 <key>WaitPasteGitSHA</key><string>${GIT_SHA}</string>
 <key>WaitPasteBuildDate</key><string>${BUILD_DATE}</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>

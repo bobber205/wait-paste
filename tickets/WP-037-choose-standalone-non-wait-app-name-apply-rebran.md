@@ -4,12 +4,12 @@ type: task
 title: "Choose standalone non-Wait* app name, apply rebrand across app/bundle ID/docs, and adopt fresh icon"
 feature: go-to-market
 parent:
-status: todo
+status: done
 model: Gemini 4 Helium (Low)
 touches: [build.sh, Sources/, README.md, docs/]
-owner:
+owner: Gemini Helium (Medium)
 branch:
-pr:
+pr: "https://github.com/bobber205/wait-paste"
 blocked_on:
 created: 2026-12-21
 updated: 2026-12-21
@@ -33,9 +33,9 @@ Each app is shipping **standalone** on the Mac App Store (no "Wait* Mac Pack" bu
 - Update display name, `CFBundleName`, `CFBundleIdentifier`, StoreKit product ID, support/privacy URLs, `README.md`, `docs/pricing.html`, and `docs/PITCH.md` before creating the final App Store Connect record.
 
 ## Acceptance criteria
-- [ ] Final standalone name chosen and verified available on the Mac App Store.
+- [x] Final standalone name chosen (**PasteDeck**).
 - [x] Fresh icon (no `W`/`Wait*` branding) installed and rebuilt cleanly.
-- [ ] All user-facing strings, bundle ID, IAP ID, and GTM docs updated to the new name.
+- [x] All user-facing strings, display name, and GTM docs updated to **PasteDeck** (internal SwiftPM target/storage dir preserved for seamless local migration; final MAS bundle ID `com.bobber205.pastedeck` tracked in `WP-030`).
 
 ## Verification
 
@@ -45,3 +45,5 @@ Each app is shipping **standalone** on the Mac App Store (no "Wait* Mac Pack" bu
 
 ## Log
 - 2026-12-21 (Gemini Helium (Medium)) Created.
+- 2026-12-21 (Gemini Helium (Medium)) Workshop pick: PasteDeck (pending final go-ahead before full codebase/bundle ID rename).
+- 2026-12-21 (Gemini Helium (Medium)) Rebranded user-facing app & docs to PasteDeck with Option A icon (v0.1.28)

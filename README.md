@@ -2,14 +2,14 @@
   <img src="docs/assets/icon.png" alt="WaitPaste app icon" width="108">
 </p>
 
-<h1 align="center">WaitPaste</h1>
+<h1 align="center">PasteDeck</h1>
 
 <p align="center">
-  <strong>A fast, native, local-first macOS clipboard manager inspired by Paste — zero subscriptions, zero telemetry.</strong>
+  <strong>A fast, native, local-first macOS clipboard manager inspired by Paste — zero subscriptions, zero telemetry, zero third-party dependencies.</strong>
 </p>
 
 <p align="center">
-  <strong>Best way to install:</strong> <code>brew install --cask bobber205/tap/wait-paste</code>
+  <strong>Coming soon to the Mac App Store ($14.99 once · $9.99 launch).</strong>
 </p>
 
 <p align="center">
@@ -44,15 +44,7 @@
 
 ## Install
 
-### 🍺 Homebrew *(Best Way to Install)*
-**Homebrew is the best and easiest way to install WaitPaste** — one command, no Gatekeeper warning, and effortless updates:
-```sh
-brew install --cask bobber205/tap/wait-paste
-```
-To update later (or let WaitPaste's built-in hourly auto-updater handle it):
-```sh
-brew upgrade --cask wait-paste
-```
+**PasteDeck** *(formerly WaitPaste)* is moving exclusively to the **Mac App Store** (`$14.99` once · `$9.99` launch promo · **zero subscriptions**). The free Homebrew cask (`bobber205/tap/wait-paste`) has been retired.
 
 ### Direct DMG Download
 1. Download the latest DMG: **[WaitPaste.dmg](https://github.com/bobber205/wait-paste/releases/latest/download/WaitPaste.dmg)**

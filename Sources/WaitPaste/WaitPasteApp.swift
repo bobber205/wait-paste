@@ -257,7 +257,7 @@ struct WaitPasteApp: App {
 
             Text(BuildInfo.displayString)
 
-            Button("Quit WaitPaste") {
+            Button("Quit PasteDeck") {
                 NSApplication.shared.terminate(nil)
             }
             .keyboardShortcut("q", modifiers: .command)

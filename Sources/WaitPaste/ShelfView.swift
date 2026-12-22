@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 import WaitPasteCore
 
 struct ShelfView: View {
@@ -44,7 +45,7 @@ struct ShelfView: View {
                 Image(systemName: "doc.on.clipboard")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
-                Text("WaitPaste")
+                Text("PasteDeck")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.white)
                 Spacer()
@@ -156,7 +157,7 @@ struct ShelfView: View {
                 Image(systemName: "doc.on.clipboard")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
-                Text("WaitPaste")
+                Text("PasteDeck")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(.white)
             }
@@ -236,6 +237,9 @@ struct ShelfView: View {
             )
             .id(item.id)
             .contentShape(Rectangle())
+            .onDrag {
+                makeDragItemProvider(for: item)
+            }
             .onTapGesture {
                 if (NSApp.currentEvent?.clickCount ?? 1) >= 2 {
                     viewModel.pasteAt(index, plainTextOnly: false)
@@ -294,6 +298,33 @@ struct ShelfView: View {
                 }
             }
         }
+    }
+
+    private func makeDragItemProvider(for item: ClipItem) -> NSItemProvider {
+        if item.kind == .file, let paths = item.plainText {
+            let firstPath = paths.split(separator: "\n").first.map(String.init) ?? paths
+            return NSItemProvider(object: URL(fileURLWithPath: firstPath) as NSURL)
+        }
+        if let blobHash = item.blobHash, let data = try? viewModel.store.blobs.read(blobHash) {
+            if item.blobUTI == "public.png" || item.blobUTI == "public.tiff", let img = NSImage(data: data) {
+                return NSItemProvider(object: img)
+            }
+            if item.blobUTI == "public.html" {
+                let provider = NSItemProvider()
+                provider.registerDataRepresentation(forTypeIdentifier: UTType.html.identifier, visibility: .all) { completion in
+                    completion(data, nil)
+                    return nil
+                }
+                if let text = item.plainText {
+                    provider.registerObject(text as NSString, visibility: .all)
+                }
+                return provider
+            }
+        }
+        if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
+            return NSItemProvider(object: url as NSURL)
+        }
+        return NSItemProvider(object: (item.plainText ?? item.title ?? "") as NSString)
     }
 }
 

@@ -26,8 +26,8 @@ App Store Connect requires a public Privacy Policy URL and Support URL before su
   - Step-by-step instructions to test `⇧⌘V`, type-to-search, Vision OCR, Slack rich paste, Paste Stack, and StoreKit 2 unlock.
 
 ## Acceptance criteria
-- [ ] Public Privacy Policy URL and Support URL live and linked in App Store Connect.
-- [ ] App Review Notes drafted and ready to paste into App Store Connect.
+- [x] Privacy Policy (`docs/PRIVACY_POLICY.md`) and App Review Notes (`docs/APP_REVIEW_NOTES.md`) drafted and ready to paste into App Store Connect.
+- [ ] Public URLs linked in App Store Connect once `WP-030` is unblocked.
 
 ## Verification
 
