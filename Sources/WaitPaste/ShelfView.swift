@@ -34,13 +34,28 @@ struct ShelfView: View {
         .preferredColorScheme(.dark)
     }
 
+    private var brandGlyph: some View {
+        Group {
+            if let url = Bundle.main.url(forResource: "menubar-glass-stack", withExtension: "png", subdirectory: "MenuBarIcons")
+                ?? Bundle.main.url(forResource: "menubar-glass-stack", withExtension: "png"),
+               let img = NSImage(contentsOf: url) {
+                Image(nsImage: img)
+                    .resizable()
+                    .renderingMode(.template)
+                    .aspectRatio(contentMode: .fit)
+                    .foregroundStyle(.white.opacity(0.95))
+            } else {
+                Image(systemName: "rectangle.stack.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.95))
+            }
+        }
+    }
+
     private var chibiDragBar: some View {
         HStack(spacing: 8) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 20, height: 20)
-                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            brandGlyph
+                .frame(width: 18, height: 18)
             Text("PasteDeck")
                 .font(.system(size: 12.5, weight: .bold))
                 .foregroundStyle(.white)
@@ -92,11 +107,8 @@ struct ShelfView: View {
     private var verticalTopBar: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 22, height: 22)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                brandGlyph
+                    .frame(width: 20, height: 20)
                 Text("PasteDeck")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.white)
@@ -206,11 +218,8 @@ struct ShelfView: View {
     private var topBar: some View {
         HStack(spacing: 12) {
             HStack(spacing: 8) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 22, height: 22)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                brandGlyph
+                    .frame(width: 20, height: 20)
                 Text("PasteDeck")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(.white)
