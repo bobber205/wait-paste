@@ -406,7 +406,7 @@ struct PreferencesView: View {
                 shortcutRow("⇧ ⌘ V", "Open / close PasteDeck shelf")
                 shortcutRow("←  /  →", "Navigate cards")
                 shortcutRow("Return", "Paste selected card")
-                shortcutRow("⇧ Return", "Paste as plain text")
+                shortcutRow("⇧ Return / ⇧ 2×Click", "Paste as plain text")
                 shortcutRow("⌥ Return", "Transform & paste")
                 shortcutRow("⌘ 1 – ⌘ 9", "Instant-paste visible card #1–#9")
                 shortcutRow("Space", "Quick Look preview (when search is empty)")

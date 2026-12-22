@@ -92,9 +92,11 @@ struct ShelfView: View {
     private var verticalTopBar: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "doc.on.clipboard")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.9))
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 22, height: 22)
+                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                 Text("PasteDeck")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.white)
@@ -204,9 +206,11 @@ struct ShelfView: View {
     private var topBar: some View {
         HStack(spacing: 12) {
             HStack(spacing: 8) {
-                Image(systemName: "doc.on.clipboard")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.9))
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 22, height: 22)
+                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                 Text("PasteDeck")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(.white)
@@ -291,7 +295,7 @@ struct ShelfView: View {
                     item: item,
                     store: viewModel.store,
                     onClick: { viewModel.selectedIndex = index },
-                    onDoubleClick: { viewModel.pasteAt(index, plainTextOnly: false) },
+                    onDoubleClick: { plainTextOnly in viewModel.pasteAt(index, plainTextOnly: plainTextOnly) },
                     onDragBegin: { viewModel.beginDrag() },
                     onDragEnd: { viewModel.endDrag() }
                 )
@@ -354,7 +358,7 @@ private struct CardDragOverlay: NSViewRepresentable {
     let item: ClipItem
     let store: ClipboardStore
     let onClick: () -> Void
-    let onDoubleClick: () -> Void
+    let onDoubleClick: (Bool) -> Void
     let onDragBegin: () -> Void
     let onDragEnd: () -> Void
 
@@ -373,7 +377,7 @@ private final class CardDragNSView: NSView, NSDraggingSource {
     private var item: ClipItem?
     private var store: ClipboardStore?
     private var onClick: (() -> Void)?
-    private var onDoubleClick: (() -> Void)?
+    private var onDoubleClick: ((Bool) -> Void)?
     private var onDragBegin: (() -> Void)?
     private var onDragEnd: (() -> Void)?
     private var mouseDownEvent: NSEvent?
@@ -384,7 +388,7 @@ private final class CardDragNSView: NSView, NSDraggingSource {
         item: ClipItem,
         store: ClipboardStore,
         onClick: @escaping () -> Void,
-        onDoubleClick: @escaping () -> Void,
+        onDoubleClick: @escaping (Bool) -> Void,
         onDragBegin: @escaping () -> Void,
         onDragEnd: @escaping () -> Void
     ) {
@@ -419,7 +423,7 @@ private final class CardDragNSView: NSView, NSDraggingSource {
     override func mouseUp(with event: NSEvent) {
         if !didStartDrag {
             if event.clickCount >= 2 {
-                onDoubleClick?()
+                onDoubleClick?(event.modifierFlags.contains(.shift))
             } else {
                 onClick?()
             }

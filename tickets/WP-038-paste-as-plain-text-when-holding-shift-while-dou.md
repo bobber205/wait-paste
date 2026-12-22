@@ -4,12 +4,12 @@ type: task
 title: Paste as plain text when holding Shift while double-clicking a card
 feature: go-to-market
 parent:
-status: todo
+status: done
 model: Gemini 4 Helium (Low)
 touches: [Sources/WaitPaste/ShelfView.swift]
-owner:
+owner: Gemini Helium (Low)
 branch:
-pr:
+pr: "https://github.com/bobber205/wait-paste"
 blocked_on:
 created: 2026-12-22
 updated: 2026-12-22
@@ -22,8 +22,8 @@ updated: 2026-12-22
 - Briefly mention `⇧Double-Click` in the Shortcuts tab or card tooltip/README if helpful.
 
 ## Acceptance criteria
-- [ ] Double-clicking a card without `Shift` preserves normal rich HTML/RTF paste.
-- [ ] Holding `Shift` while double-clicking a card pastes as plain text only (`plainTextOnly: true`).
+- [x] Double-clicking a card without `Shift` preserves normal rich HTML/RTF paste.
+- [x] Holding `Shift` while double-clicking a card pastes as plain text only (`plainTextOnly: true`).
 
 ## Verification
 
@@ -33,3 +33,4 @@ updated: 2026-12-22
 
 ## Log
 - 2026-12-22 (Gemini Helium (Medium)) Created.
+- 2026-12-22 (Gemini Helium (Low)) Implemented Shift+double-click plain-text paste and updated shelf header logo (v0.1.38)
