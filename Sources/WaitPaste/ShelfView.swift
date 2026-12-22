@@ -276,17 +276,16 @@ struct ShelfView: View {
                 cardWidth: isVertical ? 314 : 266
             )
             .id(item.id)
-            .contentShape(Rectangle())
-            .onDrag {
-                makeDragItemProvider(for: item)
-            }
-            .onTapGesture {
-                if (NSApp.currentEvent?.clickCount ?? 1) >= 2 {
-                    viewModel.pasteAt(index, plainTextOnly: false)
-                } else {
-                    viewModel.selectedIndex = index
-                }
-            }
+            .overlay(
+                CardDragOverlay(
+                    item: item,
+                    store: viewModel.store,
+                    onClick: { viewModel.selectedIndex = index },
+                    onDoubleClick: { viewModel.pasteAt(index, plainTextOnly: false) },
+                    onDragBegin: { viewModel.beginDrag() },
+                    onDragEnd: { viewModel.endDrag() }
+                )
+            )
             .contextMenu {
                 Button("Paste") { viewModel.pasteAt(index, plainTextOnly: false) }
                 Button("Paste as Plain Text") { viewModel.pasteAt(index, plainTextOnly: true) }
@@ -339,16 +338,111 @@ struct ShelfView: View {
             }
         }
     }
+}
 
-    private func makeDragItemProvider(for item: ClipItem) -> NSItemProvider {
-        DispatchQueue.main.async {
-            viewModel.beginDrag()
+private struct CardDragOverlay: NSViewRepresentable {
+    let item: ClipItem
+    let store: ClipboardStore
+    let onClick: () -> Void
+    let onDoubleClick: () -> Void
+    let onDragBegin: () -> Void
+    let onDragEnd: () -> Void
+
+    func makeNSView(context: Context) -> CardDragNSView {
+        let view = CardDragNSView()
+        view.update(item: item, store: store, onClick: onClick, onDoubleClick: onDoubleClick, onDragBegin: onDragBegin, onDragEnd: onDragEnd)
+        return view
+    }
+
+    func updateNSView(_ nsView: CardDragNSView, context: Context) {
+        nsView.update(item: item, store: store, onClick: onClick, onDoubleClick: onDoubleClick, onDragBegin: onDragBegin, onDragEnd: onDragEnd)
+    }
+}
+
+private final class CardDragNSView: NSView, NSDraggingSource {
+    private var item: ClipItem?
+    private var store: ClipboardStore?
+    private var onClick: (() -> Void)?
+    private var onDoubleClick: (() -> Void)?
+    private var onDragBegin: (() -> Void)?
+    private var onDragEnd: (() -> Void)?
+    private var mouseDownEvent: NSEvent?
+    private var mouseDownPoint: NSPoint = .zero
+    private var didStartDrag = false
+
+    func update(
+        item: ClipItem,
+        store: ClipboardStore,
+        onClick: @escaping () -> Void,
+        onDoubleClick: @escaping () -> Void,
+        onDragBegin: @escaping () -> Void,
+        onDragEnd: @escaping () -> Void
+    ) {
+        self.item = item
+        self.store = store
+        self.onClick = onClick
+        self.onDoubleClick = onDoubleClick
+        self.onDragBegin = onDragBegin
+        self.onDragEnd = onDragEnd
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        mouseDownEvent = event
+        mouseDownPoint = convert(event.locationInWindow, from: nil)
+        didStartDrag = false
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard !didStartDrag, let item, let store, let downEvent = mouseDownEvent else { return }
+        let cur = convert(event.locationInWindow, from: nil)
+        let dist = hypot(cur.x - mouseDownPoint.x, cur.y - mouseDownPoint.y)
+        guard dist > 4 else { return }
+        didStartDrag = true
+
+        let draggingItems = makeDraggingItems(for: item, store: store)
+        guard !draggingItems.isEmpty else { return }
+        beginDraggingSession(with: draggingItems, event: downEvent, source: self)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if !didStartDrag {
+            if event.clickCount >= 2 {
+                onDoubleClick?()
+            } else {
+                onClick?()
+            }
         }
+        mouseDownEvent = nil
+        didStartDrag = false
+    }
+
+    // Pass right-clicks through so SwiftUI .contextMenu still opens
+    override func rightMouseDown(with event: NSEvent) {
+        nextResponder?.rightMouseDown(with: event)
+    }
+
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        return .copy
+    }
+
+    func draggingSession(_ session: NSDraggingSession, willBeginAt screenPoint: NSPoint) {
+        onDragBegin?()
+    }
+
+    func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+        onDragEnd?()
+    }
+
+    private func makeDraggingItems(for item: ClipItem, store: ClipboardStore) -> [NSDraggingItem] {
+        let previewFrame = NSRect(x: bounds.midX - 60, y: bounds.midY - 38, width: 120, height: 76)
+        let pbWriter: NSPasteboardWriting
+
         if item.kind == .file, let paths = item.plainText {
-            let firstPath = paths.split(separator: "\n").first.map(String.init) ?? paths
-            return NSItemProvider(object: URL(fileURLWithPath: firstPath) as NSURL)
-        }
-        if let blobHash = item.blobHash, let data = try? viewModel.store.blobs.read(blobHash) {
+            let first = paths.split(separator: "\n").first.map(String.init) ?? paths
+            pbWriter = URL(fileURLWithPath: first) as NSURL
+        } else if let blobHash = item.blobHash, let data = try? store.blobs.read(blobHash) {
             if item.blobUTI == "public.png" || item.blobUTI == "public.tiff" {
                 let pngData: Data = {
                     if item.blobUTI == "public.png" { return data }
@@ -363,32 +457,34 @@ struct ShelfView: View {
                     .appendingPathComponent("PasteDeck-\(shortHash).png")
                 try? pngData.write(to: tempURL, options: .atomic)
 
-                let provider = NSItemProvider()
-                // Provide file URL first (works for Antigravity, Slack, Finder, Chrome, VS Code)
-                provider.registerObject(tempURL as NSURL, visibility: .all)
-                // Also provide raw PNG bytes for native image drop targets
-                provider.registerDataRepresentation(forTypeIdentifier: UTType.png.identifier, visibility: .all) { completion in
-                    completion(pngData, nil)
-                    return nil
+                let pbItem = NSPasteboardItem()
+                pbItem.setString(tempURL.absoluteString, forType: .fileURL)
+                pbItem.setData(pngData, forType: .png)
+                let di = NSDraggingItem(pasteboardWriter: pbItem)
+                if let img = NSImage(data: pngData) {
+                    di.setDraggingFrame(previewFrame, contents: img)
                 }
-                return provider
-            }
-            if item.blobUTI == "public.html" {
-                let provider = NSItemProvider()
-                provider.registerDataRepresentation(forTypeIdentifier: UTType.html.identifier, visibility: .all) { completion in
-                    completion(data, nil)
-                    return nil
-                }
+                return [di]
+            } else if item.blobUTI == "public.html" {
+                let pbItem = NSPasteboardItem()
+                pbItem.setData(data, forType: .html)
                 if let text = item.plainText {
-                    provider.registerObject(text as NSString, visibility: .all)
+                    pbItem.setString(text, forType: .string)
                 }
-                return provider
+                pbWriter = pbItem
+            } else {
+                pbWriter = (item.plainText ?? item.title ?? "") as NSString
             }
+        } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
+            pbWriter = url as NSURL
+        } else {
+            pbWriter = (item.plainText ?? item.title ?? "") as NSString
         }
-        if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
-            return NSItemProvider(object: url as NSURL)
-        }
-        return NSItemProvider(object: (item.plainText ?? item.title ?? "") as NSString)
+
+        let di = NSDraggingItem(pasteboardWriter: pbWriter)
+        let iconImg = NSApp.applicationIconImage
+        di.setDraggingFrame(NSRect(x: bounds.midX - 24, y: bounds.midY - 24, width: 48, height: 48), contents: iconImg)
+        return [di]
     }
 }
 
