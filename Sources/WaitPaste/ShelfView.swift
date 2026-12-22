@@ -349,8 +349,29 @@ struct ShelfView: View {
             return NSItemProvider(object: URL(fileURLWithPath: firstPath) as NSURL)
         }
         if let blobHash = item.blobHash, let data = try? viewModel.store.blobs.read(blobHash) {
-            if item.blobUTI == "public.png" || item.blobUTI == "public.tiff", let img = NSImage(data: data) {
-                return NSItemProvider(object: img)
+            if item.blobUTI == "public.png" || item.blobUTI == "public.tiff" {
+                let pngData: Data = {
+                    if item.blobUTI == "public.png" { return data }
+                    if let rep = NSBitmapImageRep(data: data),
+                       let converted = rep.representation(using: .png, properties: [:]) {
+                        return converted
+                    }
+                    return data
+                }()
+                let shortHash = String(blobHash.prefix(10))
+                let tempURL = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("PasteDeck-\(shortHash).png")
+                try? pngData.write(to: tempURL, options: .atomic)
+
+                let provider = NSItemProvider()
+                // Provide file URL first (works for Antigravity, Slack, Finder, Chrome, VS Code)
+                provider.registerObject(tempURL as NSURL, visibility: .all)
+                // Also provide raw PNG bytes for native image drop targets
+                provider.registerDataRepresentation(forTypeIdentifier: UTType.png.identifier, visibility: .all) { completion in
+                    completion(pngData, nil)
+                    return nil
+                }
+                return provider
             }
             if item.blobUTI == "public.html" {
                 let provider = NSItemProvider()
