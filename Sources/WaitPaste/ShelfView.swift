@@ -467,18 +467,32 @@ private final class CardDragNSView: NSView, NSDraggingSource {
                 return [di]
             } else if item.blobUTI == "public.html" {
                 let pbItem = NSPasteboardItem()
-                pbItem.setData(data, forType: .html)
                 if let text = item.plainText {
                     pbItem.setString(text, forType: .string)
                 }
+                pbItem.setData(data, forType: .html)
+                pbWriter = pbItem
+            } else if item.blobUTI == "public.rtf" {
+                let pbItem = NSPasteboardItem()
+                if let text = item.plainText {
+                    pbItem.setString(text, forType: .string)
+                }
+                pbItem.setData(data, forType: .rtf)
                 pbWriter = pbItem
             } else {
-                pbWriter = (item.plainText ?? item.title ?? "") as NSString
+                let pbItem = NSPasteboardItem()
+                pbItem.setString(item.plainText ?? item.title ?? "", forType: .string)
+                pbWriter = pbItem
             }
         } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
-            pbWriter = url as NSURL
+            let pbItem = NSPasteboardItem()
+            pbItem.setString(raw, forType: .string)
+            pbItem.setString(url.absoluteString, forType: .URL)
+            pbWriter = pbItem
         } else {
-            pbWriter = (item.plainText ?? item.title ?? "") as NSString
+            let pbItem = NSPasteboardItem()
+            pbItem.setString(item.plainText ?? item.title ?? "", forType: .string)
+            pbWriter = pbItem
         }
 
         let di = NSDraggingItem(pasteboardWriter: pbWriter)
