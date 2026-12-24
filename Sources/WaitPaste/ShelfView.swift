@@ -278,7 +278,7 @@ struct ShelfView: View {
                             }
                         }
                     }
-                    .onChange(of: viewModel.scrollToSelectionToken) { _, _ in
+                    .onChange(of: viewModel.scrollToSelectionToken) { _ in
                         if viewModel.items.indices.contains(viewModel.selectedIndex) {
                             proxy.scrollTo(viewModel.items[viewModel.selectedIndex].id, anchor: .center)
                         }

@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "WaitPaste",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v13)],
     products: [
         .executable(name: "WaitPaste", targets: ["WaitPaste"]),
         .executable(name: "WaitPasteOCRHelper", targets: ["WaitPasteOCRHelper"])
