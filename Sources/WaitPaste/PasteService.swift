@@ -56,7 +56,7 @@ public final class PasteService {
             pasteboard.setString(text, forType: .string)
         }
 
-        let bumpRecency = UserDefaults.standard.object(forKey: "movePastedToFront") as? Bool ?? true
+        let bumpRecency = UserDefaults.standard.bool(forKey: "movePastedToFront")
         try? store.recordPaste(id: item.id, bumpRecency: bumpRecency)
         dismissShelf()
 

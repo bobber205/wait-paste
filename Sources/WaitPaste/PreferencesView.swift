@@ -124,7 +124,7 @@ struct PreferencesView: View {
 
     @AppStorage("shelfEdge") private var shelfEdgeRaw = ShelfEdge.bottom.rawValue
     @AppStorage("compactMode") private var compactMode = false
-    @AppStorage("movePastedToFront") private var movePastedToFront = true
+    @AppStorage("movePastedToFront") private var movePastedToFront = false
     @AppStorage("copySound") private var copySound = "04-subtle-chime"
     @AppStorage("muteCopySound") private var muteCopySound = false
     @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-glass-stack"
