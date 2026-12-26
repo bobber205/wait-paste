@@ -124,6 +124,7 @@ struct PreferencesView: View {
 
     @AppStorage("shelfEdge") private var shelfEdgeRaw = ShelfEdge.bottom.rawValue
     @AppStorage("compactMode") private var compactMode = false
+    @AppStorage("movePastedToFront") private var movePastedToFront = true
     @AppStorage("copySound") private var copySound = "04-subtle-chime"
     @AppStorage("muteCopySound") private var muteCopySound = false
     @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-glass-stack"
@@ -313,6 +314,20 @@ struct PreferencesView: View {
                             .font(.system(size: 12.5, weight: .medium))
                             .foregroundStyle(.white)
                         Text("Show more clipboard items with reduced padding and smaller typography")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.white.opacity(0.5))
+                    }
+                }
+                .toggleStyle(.switch)
+
+                Divider().opacity(0.35)
+
+                Toggle(isOn: $movePastedToFront) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Move pasted item to front")
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(.white)
+                        Text("When off, pasted cards stay in their original copied position")
                             .font(.system(size: 11))
                             .foregroundStyle(.white.opacity(0.5))
                     }
