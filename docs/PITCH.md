@@ -1,4 +1,4 @@
-# WaitPaste — Customer Pitch & Launch Copy Pack
+# PasteDeck — Customer Pitch & Launch Copy Pack
 
 > An honest, verifiable pitch pack for developers who open `Package.swift` before they buy.
 
@@ -12,7 +12,7 @@
 
 ## Elevator Pitch
 
-WaitPaste is a fast, native macOS clipboard manager built in pure Swift 6 (SwiftUI + AppKit) with **zero third-party SwiftPM dependencies**. Hit `⇧⌘V` to glide open a dark-glass shelf over any full-screen Space, search words *inside* screenshots via out-of-process Apple Vision OCR, paste formatted lists straight into Slack, and fly through multi-field forms with a floating Paste Stack HUD—without Electron, subscriptions, or lingering Vision RAM bloat.
+PasteDeck is a fast, native macOS clipboard manager built in pure Swift 6 (SwiftUI + AppKit) with **zero third-party SwiftPM dependencies**. Hit `⇧⌘V` to glide open a dark-glass shelf over any full-screen Space, search words *inside* screenshots via out-of-process Apple Vision OCR, paste formatted lists straight into Slack, and fly through multi-field forms with a floating Paste Stack HUD—without Electron, subscriptions, or lingering Vision RAM bloat.
 
 ---
 
@@ -34,7 +34,7 @@ If you inspect `Package.swift` right now:
 - **Direct SwiftPM dependencies:** `0`
 - **Transitive dependencies:** `0`
 - **Linked system libraries:** `sqlite3` (macOS built-in) + Apple frameworks (`SwiftUI`, `AppKit`, `Carbon`, `Vision` in `WaitPasteOCRHelper`)
-- **What is NOT in WaitPaste:** No Electron, no Chromium, no GRDB, no Sparkle, no analytics/telemetry SDKs, no cloud account required.
+- **What is NOT in PasteDeck:** No Electron, no Chromium, no GRDB, no Sparkle, no analytics/telemetry SDKs, no cloud account required.
 
 ---
 
@@ -48,7 +48,7 @@ If you inspect `Package.swift` right now:
 **Description**
 > **$14.99 once. Zero subscriptions. Zero telemetry. All your Macs.**
 >
-> WaitPaste is a fast, native macOS clipboard manager inspired by Paste—built in pure Swift 6 with zero third-party dependencies.
+> PasteDeck is a fast, native macOS clipboard manager inspired by Paste—built in pure Swift 6 with zero third-party dependencies.
 >
 > **Instant dark-glass shelf (⇧⌘V)**
 > • Opens over full-screen apps and Spaces without switching desktops
@@ -72,15 +72,15 @@ If you inspect `Package.swift` right now:
 ### Hacker News — *Show HN*
 
 **Title**
-`Show HN: WaitPaste – Native macOS clipboard shelf, 0 SwiftPM deps, out-of-process Vision OCR`
+`Show HN: PasteDeck – Native macOS clipboard shelf, 0 SwiftPM deps, out-of-process Vision OCR`
 
 **Body**
 > Hi HN,
 >
-> I built WaitPaste, a native macOS 14+ clipboard manager in Swift 6 (SwiftUI + AppKit) with **zero third-party SwiftPM dependencies**—just system `libsqlite3` (FTS5), AppKit, Carbon hotkeys, and Apple Vision.
+> I built PasteDeck, a native macOS 14+ clipboard manager in Swift 6 (SwiftUI + AppKit) with **zero third-party SwiftPM dependencies**—just system `libsqlite3` (FTS5), AppKit, Carbon hotkeys, and Apple Vision.
 >
 > A few engineering details I'm proud of:
-> - **Out-of-process Vision OCR (`WaitPasteOCRHelper`):** Apple's `VNRecognizeTextRequest` tends to hold onto 100–300MB of CoreML/Neural Engine buffers in the host process. WaitPaste spawns a tiny standalone helper per screenshot, reads UTF-8 text from stdout, and reaps it immediately so idle RAM stays flat.
+> - **Out-of-process Vision OCR (`WaitPasteOCRHelper`):** Apple's `VNRecognizeTextRequest` tends to hold onto 100–300MB of CoreML/Neural Engine buffers in the host process. PasteDeck spawns a tiny standalone helper per screenshot, reads UTF-8 text from stdout, and reaps it immediately so idle RAM stays flat.
 > - **Rich HTML/RTF → Slack paste:** Preserves `public.html`/`public.rtf` on copy so formatted lists, bold, and inline code from browsers paste cleanly into Slack (and converts plain-text Markdown to Slack-friendly HTML).
 > - **Sub-10ms interactions:** Eliminated SwiftUI's double-tap disambiguation delay, cached card previews in `NSCache`, and wired auto type-to-search the moment you hit `⇧⌘V`.
 >
@@ -91,13 +91,13 @@ If you inspect `Package.swift` right now:
 ### Reddit (`r/macapps` / `r/macOS`)
 
 **Title**
-`I built WaitPaste — a fast, native macOS clipboard shelf with out-of-process Vision OCR, Paste Stack, and zero subscriptions ($9.99 launch, paid once)`
+`I built PasteDeck — a fast, native macOS clipboard shelf with out-of-process Vision OCR, Paste Stack, and zero subscriptions ($9.99 launch, paid once)`
 
 ---
 
 ### X / Twitter
 
-> Built **WaitPaste** — a native macOS clipboard shelf in pure Swift 6 with **0 third-party dependencies**.
+> Built **PasteDeck** — a native macOS clipboard shelf in pure Swift 6 with **0 third-party dependencies**.
 >
 > • `⇧⌘V` dark-glass shelf + instant type-to-search
 > • Out-of-process Vision OCR (0MB lingering RAM)
@@ -109,7 +109,7 @@ If you inspect `Package.swift` right now:
 
 ## Common Objection: "Is it better than the clipboard built into Tinycast?"
 
-Tinycast (`github.com/abue-ammar/tinycast`) is a sharp open-source Raycast-style launcher with built-in clipboard history, out-of-process OCR, and iCloud sync. WaitPaste is purpose-built for people who want a dedicated visual clipboard shelf without switching launchers:
+Tinycast (`github.com/abue-ammar/tinycast`) is a sharp open-source Raycast-style launcher with built-in clipboard history, out-of-process OCR, and iCloud sync. PasteDeck is purpose-built for people who want a dedicated visual clipboard shelf without switching launchers:
 - **macOS 14+ support** (Tinycast requires **macOS 26+**).
 - **Visual dark-glass shelf (4 edges)** vs a vertical command palette — far faster for scanning screenshots and rich cards.
 - **Rich HTML/RTF → Slack paste** — preserves bullets, bold, italics, and inline code intact (Tinycast strips rich text down to plain text).
