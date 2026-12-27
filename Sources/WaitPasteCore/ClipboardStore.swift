@@ -141,58 +141,66 @@ public final class ClipboardStore: @unchecked Sendable {
         let contentHash = Self.computeContentHash(kind: draft.kind, plainText: draft.plainText, blobHash: blobHash)
         let ts = now.timeIntervalSince1970
 
-        if let existing = try findByContentHash(contentHash) {
-            let sql = "UPDATE items SET updated_at = ?, source_app_bundle_id = COALESCE(?, source_app_bundle_id), source_app_name = COALESCE(?, source_app_name) WHERE id = ?;"
+        try exec("BEGIN IMMEDIATE;")
+        do {
+            if let existing = try findByContentHash(contentHash) {
+                let sql = "UPDATE items SET updated_at = ?, source_app_bundle_id = COALESCE(?, source_app_bundle_id), source_app_name = COALESCE(?, source_app_name) WHERE id = ?;"
+                try withStatement(sql) { stmt in
+                    sqlite3_bind_double(stmt, 1, ts)
+                    bindOptionalText(stmt, 2, draft.sourceAppBundleID)
+                    bindOptionalText(stmt, 3, draft.sourceAppName)
+                    bindText(stmt, 4, existing.id)
+                    guard sqlite3_step(stmt) == SQLITE_DONE else { throw ClipboardStoreError.sqlFailed(lastErrorMessage()) }
+                }
+                try exec("COMMIT;")
+                var updated = existing
+                updated.updatedAt = now
+                return updated
+            }
+
+            let id = UUID().uuidString
+            let sql = """
+            INSERT INTO items (id, content_hash, kind, title, plain_text, ocr_text, blob_hash, blob_uti, source_app_bundle_id, source_app_name, pinboard_id, paste_count, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?);
+            """
             try withStatement(sql) { stmt in
-                sqlite3_bind_double(stmt, 1, ts)
-                bindOptionalText(stmt, 2, draft.sourceAppBundleID)
-                bindOptionalText(stmt, 3, draft.sourceAppName)
-                bindText(stmt, 4, existing.id)
+                bindText(stmt, 1, id)
+                bindText(stmt, 2, contentHash)
+                bindText(stmt, 3, draft.kind.rawValue)
+                bindOptionalText(stmt, 4, draft.title)
+                bindOptionalText(stmt, 5, draft.plainText)
+                bindOptionalText(stmt, 6, draft.ocrText)
+                bindOptionalText(stmt, 7, blobHash)
+                bindOptionalText(stmt, 8, draft.blobUTI)
+                bindOptionalText(stmt, 9, draft.sourceAppBundleID)
+                bindOptionalText(stmt, 10, draft.sourceAppName)
+                bindOptionalText(stmt, 11, draft.pinboardID)
+                sqlite3_bind_double(stmt, 12, ts)
+                sqlite3_bind_double(stmt, 13, ts)
                 guard sqlite3_step(stmt) == SQLITE_DONE else { throw ClipboardStoreError.sqlFailed(lastErrorMessage()) }
             }
-            var updated = existing
-            updated.updatedAt = now
-            return updated
-        }
+            try exec("COMMIT;")
 
-        let id = UUID().uuidString
-        let sql = """
-        INSERT INTO items (id, content_hash, kind, title, plain_text, ocr_text, blob_hash, blob_uti, source_app_bundle_id, source_app_name, pinboard_id, paste_count, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?);
-        """
-        try withStatement(sql) { stmt in
-            bindText(stmt, 1, id)
-            bindText(stmt, 2, contentHash)
-            bindText(stmt, 3, draft.kind.rawValue)
-            bindOptionalText(stmt, 4, draft.title)
-            bindOptionalText(stmt, 5, draft.plainText)
-            bindOptionalText(stmt, 6, draft.ocrText)
-            bindOptionalText(stmt, 7, blobHash)
-            bindOptionalText(stmt, 8, draft.blobUTI)
-            bindOptionalText(stmt, 9, draft.sourceAppBundleID)
-            bindOptionalText(stmt, 10, draft.sourceAppName)
-            bindOptionalText(stmt, 11, draft.pinboardID)
-            sqlite3_bind_double(stmt, 12, ts)
-            sqlite3_bind_double(stmt, 13, ts)
-            guard sqlite3_step(stmt) == SQLITE_DONE else { throw ClipboardStoreError.sqlFailed(lastErrorMessage()) }
+            return ClipItem(
+                id: id,
+                contentHash: contentHash,
+                kind: draft.kind,
+                title: draft.title,
+                plainText: draft.plainText,
+                ocrText: draft.ocrText,
+                blobHash: blobHash,
+                blobUTI: draft.blobUTI,
+                sourceAppBundleID: draft.sourceAppBundleID,
+                sourceAppName: draft.sourceAppName,
+                pinboardID: draft.pinboardID,
+                pasteCount: 0,
+                createdAt: now,
+                updatedAt: now
+            )
+        } catch {
+            try? exec("ROLLBACK;")
+            throw error
         }
-
-        return ClipItem(
-            id: id,
-            contentHash: contentHash,
-            kind: draft.kind,
-            title: draft.title,
-            plainText: draft.plainText,
-            ocrText: draft.ocrText,
-            blobHash: blobHash,
-            blobUTI: draft.blobUTI,
-            sourceAppBundleID: draft.sourceAppBundleID,
-            sourceAppName: draft.sourceAppName,
-            pinboardID: draft.pinboardID,
-            pasteCount: 0,
-            createdAt: now,
-            updatedAt: now
-        )
     }
 
     public func fetch(
@@ -287,10 +295,19 @@ public final class ClipboardStore: @unchecked Sendable {
     }
 
     public func updatePlainText(id: String, plainText: String, now: Date = Date()) throws {
-        try withStatement("UPDATE items SET plain_text = ?, updated_at = ? WHERE id = ?;") { stmt in
+        let meta: (ClipKind, String?)? = try withStatement("SELECT kind, blob_hash FROM items WHERE id = ? LIMIT 1;") { stmt in
+            bindText(stmt, 1, id)
+            guard sqlite3_step(stmt) == SQLITE_ROW else { return nil }
+            let kind = ClipKind(rawValue: columnText(stmt, 0) ?? "text") ?? .text
+            return (kind, columnText(stmt, 1))
+        }
+        guard let (kind, blobHash) = meta else { return }
+        let newHash = Self.computeContentHash(kind: kind, plainText: plainText, blobHash: blobHash)
+        try withStatement("UPDATE items SET plain_text = ?, content_hash = ?, updated_at = ? WHERE id = ?;") { stmt in
             bindText(stmt, 1, plainText)
-            sqlite3_bind_double(stmt, 2, now.timeIntervalSince1970)
-            bindText(stmt, 3, id)
+            bindText(stmt, 2, newHash)
+            sqlite3_bind_double(stmt, 3, now.timeIntervalSince1970)
+            bindText(stmt, 4, id)
             guard sqlite3_step(stmt) == SQLITE_DONE else { throw ClipboardStoreError.sqlFailed(lastErrorMessage()) }
         }
     }

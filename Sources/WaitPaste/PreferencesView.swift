@@ -107,17 +107,6 @@ private struct PrefsCard<Content: View>: View {
     }
 }
 
-private struct PrefsVisualBackdrop: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .sidebar
-        view.blendingMode = .behindWindow
-        view.state = .active
-        return view
-    }
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
-}
-
 struct PreferencesView: View {
     @State private var selectedTab: PrefsTab = .appearance
     @State private var sidebarSearch = ""
@@ -155,7 +144,7 @@ struct PreferencesView: View {
         .frame(width: 720, height: 520)
         .background(
             ZStack {
-                PrefsVisualBackdrop()
+                VisualEffectView(material: .sidebar)
                 Color(red: 0.11, green: 0.13, blue: 0.16).opacity(0.90)
             }
         )
@@ -581,12 +570,7 @@ private struct MenuBarIconCard: View {
     let action: () -> Void
 
     private var previewImage: NSImage? {
-        guard id != "sf-clipboard",
-              let url = Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "MenuBarIcons")
-                ?? Bundle.main.url(forResource: id, withExtension: "png"),
-              let img = NSImage(contentsOf: url) else {
-            return nil
-        }
+        guard let img = MenuBarIconLoader.load(named: id) else { return nil }
         img.isTemplate = true
         return img
     }
@@ -661,7 +645,7 @@ public final class PreferencesWindowController {
             }
 
             if let p = self.panel {
-                let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens.first
+                let screen = NSScreen.underMouse()
                 if let vf = screen?.visibleFrame {
                     let origin = NSPoint(
                         x: vf.midX - p.frame.width / 2,

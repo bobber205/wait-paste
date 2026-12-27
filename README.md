@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/icon.png" alt="WaitPaste app icon" width="108">
+  <img src="docs/assets/icon.png" alt="PasteDeck app icon" width="108">
 </p>
 
 <h1 align="center">PasteDeck</h1>
@@ -22,7 +22,7 @@
   <a href="docs/SPEC.md">Spec</a>
 </p>
 
-![WaitPaste Bottom Shelf](docs/assets/mockup-shelf.png)
+![PasteDeck Bottom Shelf](docs/assets/mockup-shelf.png)
 
 ---
 
@@ -38,27 +38,27 @@
 - **Local-First & Private** — Stored locally in SQLite + FTS5 (`~/Library/Application Support/WaitPaste/`). Automatically ignores password managers (1Password, Bitwarden, Apple Passwords) and concealed/transient clipboard items.
 - **Customizable & Auto-Updating** — Pick your copy sound (6 built-in sounds + Mute), menu bar icon, and dock edge in **Preferences (`⌘,`)**. Checks for updates automatically every hour and installs them in the background.
 
-![WaitPaste Paste Stack HUD](docs/assets/mockup-paste-stack.png)
+![PasteDeck Paste Stack HUD](docs/assets/mockup-paste-stack.png)
 
 ---
 
 ## Install
 
-**PasteDeck** *(formerly WaitPaste)* is moving exclusively to the **Mac App Store** (`$14.99` once · `$9.99` launch promo · **zero subscriptions**). The free Homebrew cask (`bobber205/tap/wait-paste`) has been retired.
+**PasteDeck** is moving exclusively to the **Mac App Store** (`$14.99` once · `$9.99` launch promo · **zero subscriptions**). The legacy free Homebrew cask has been retired.
 
-### Direct DMG Download
+### Legacy Direct DMG Download
 1. Download the latest DMG: **[WaitPaste.dmg](https://github.com/bobber205/wait-paste/releases/latest/download/WaitPaste.dmg)**
-2. Open `WaitPaste.dmg` and drag **WaitPaste** into **Applications**.
+2. Open `WaitPaste.dmg` and drag **PasteDeck** into **Applications**.
 3. **First launch** *(not App Store notarized)*:
-   - Right-click **WaitPaste** in **Applications** → **Open** → **Open**
+   - Right-click **PasteDeck** in **Applications** → **Open** → **Open**
    - *(Or open **System Settings → Privacy & Security** and click **Open Anyway**.)*
 4. **Enable direct pasting** *(optional, recommended)*:
-   - Open **WaitPaste → Preferences (`⌘,`) → Open Accessibility Settings…** and toggle **WaitPaste** **ON** so pressing `Return` or double-clicking pastes directly into your active app.
-   - *(If pasting ever stops working after an update on another Mac, remove the old WaitPaste entry with `−` and re-add it with `+`.)*
+   - Open **PasteDeck → Preferences (`⌘,`) → Open Accessibility Settings…** and toggle **PasteDeck** **ON** so pressing `Return` or double-clicking pastes directly into your active app.
+   - *(If pasting ever stops working after an update on another Mac, remove the old entry with `−` and re-add it with `+`.)*
 
 | 1. First Launch (`Open Anyway`) | 2. Enable Direct Pasting (`Accessibility`) |
 | :---: | :---: |
-| <img src="docs/assets/guide-open-anyway.png" alt="System Settings Privacy & Security Open Anyway" width="380"> | <img src="docs/assets/guide-accessibility.png" alt="System Settings Accessibility WaitPaste ON" width="380"> |
+| <img src="docs/assets/guide-open-anyway.png" alt="System Settings Privacy & Security Open Anyway" width="380"> | <img src="docs/assets/guide-accessibility.png" alt="System Settings Accessibility PasteDeck ON" width="380"> |
 
 ---
 
@@ -66,7 +66,7 @@
 
 | Shortcut | Action |
 |---|---|
-| `⇧⌘V` | Open / close WaitPaste shelf |
+| `⇧⌘V` | Open / close PasteDeck shelf |
 | `←` / `→` | Navigate cards |
 | `Return` | Paste selected card |
 | `⇧Return` | Paste as plain text |

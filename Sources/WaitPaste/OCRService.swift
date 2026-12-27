@@ -7,7 +7,7 @@ public enum OCRService {
         guard let helperURL = resolveHelperURL() else { return nil }
         return await Task.detached(priority: .utility) {
             let tempURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent("waitpaste-ocr-\(UUID().uuidString).img")
+                .appendingPathComponent("pastedeck-ocr-\(UUID().uuidString).img")
             do {
                 try imageData.write(to: tempURL, options: .atomic)
             } catch {

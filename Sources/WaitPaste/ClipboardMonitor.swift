@@ -14,6 +14,8 @@ public final class ClipboardMonitor: ObservableObject {
     private var lastChangeCount: Int
     private var suppressCount = 0
     private var timer: Timer?
+    private var cachedIgnoredAppsRaw: String?
+    private var cachedIgnoredApps: Set<String> = []
     public var onCapture: ((ClipItem) -> Void)?
 
     public init(
@@ -49,7 +51,7 @@ public final class ClipboardMonitor: ObservableObject {
         }
     }
 
-    /// Call before WaitPaste writes to the pasteboard itself so it skips recording its own paste.
+    /// Call before PasteDeck writes to the pasteboard itself so it skips recording its own paste.
     public func suppressNextChange() {
         suppressCount += 1
     }
@@ -76,13 +78,17 @@ public final class ClipboardMonitor: ObservableObject {
         let bundleID = frontApp?.bundleIdentifier
         let appName = frontApp?.localizedName
 
-        let extraIgnored = Set(
-            (UserDefaults.standard.string(forKey: "ignoredApps") ?? "")
-                .split(separator: ",")
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty }
-        )
-        if let bundleID, extraIgnored.contains(bundleID) {
+        let rawIgnored = UserDefaults.standard.string(forKey: "ignoredApps") ?? ""
+        if rawIgnored != cachedIgnoredAppsRaw {
+            cachedIgnoredAppsRaw = rawIgnored
+            cachedIgnoredApps = Set(
+                rawIgnored
+                    .split(separator: ",")
+                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                    .filter { !$0.isEmpty }
+            )
+        }
+        if let bundleID, cachedIgnoredApps.contains(bundleID) {
             return
         }
         if privacyFilter.shouldIgnore(pasteboardTypes: types, sourceAppBundleID: bundleID) {

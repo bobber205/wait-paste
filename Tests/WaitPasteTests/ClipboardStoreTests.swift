@@ -2,11 +2,11 @@ import Foundation
 import Testing
 @testable import WaitPasteCore
 
-@Suite("WaitPasteCore ClipboardStore Tests")
+@Suite("PasteDeckCore ClipboardStore Tests")
 struct ClipboardStoreTests {
     private func makeTempStore() throws -> (ClipboardStore, URL) {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("waitpaste-tests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("pastedeck-tests-\(UUID().uuidString)", isDirectory: true)
         let store = try ClipboardStore(directory: dir)
         return (store, dir)
     }
@@ -20,9 +20,9 @@ struct ClipboardStoreTests {
         let t2 = Date(timeIntervalSince1970: 1_700_000_060)
         let t3 = Date(timeIntervalSince1970: 1_700_000_120)
 
-        let first = try store.insert(ClipDraft(kind: .text, plainText: "Hello WaitPaste", sourceAppName: "Notes"), now: t1)
+        let first = try store.insert(ClipDraft(kind: .text, plainText: "Hello PasteDeck", sourceAppName: "Notes"), now: t1)
         _ = try store.insert(ClipDraft(kind: .code, plainText: "let x = 42", sourceAppName: "Xcode"), now: t2)
-        let bumped = try store.insert(ClipDraft(kind: .text, plainText: "Hello WaitPaste", sourceAppName: "Safari"), now: t3)
+        let bumped = try store.insert(ClipDraft(kind: .text, plainText: "Hello PasteDeck", sourceAppName: "Safari"), now: t3)
 
         #expect(bumped.id == first.id)
         let items = try store.fetch()

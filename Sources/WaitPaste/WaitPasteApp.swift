@@ -7,10 +7,10 @@ enum BuildInfo {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
     }
     static var gitSHA: String {
-        Bundle.main.infoDictionary?["WaitPasteGitSHA"] as? String ?? "dev"
+        Bundle.main.infoDictionary?["PasteDeckGitSHA"] as? String ?? "dev"
     }
     static var buildDate: String {
-        Bundle.main.infoDictionary?["WaitPasteBuildDate"] as? String ?? ""
+        Bundle.main.infoDictionary?["PasteDeckBuildDate"] as? String ?? ""
     }
     static var displayString: String {
         buildDate.isEmpty ? "v\(version) · \(gitSHA)" : "v\(version) · \(gitSHA) · \(buildDate)"
@@ -40,13 +40,7 @@ final class AppController: ObservableObject {
         guard let lastActivityAt else {
             return "\(clipCount) \(noun) · Empty"
         }
-        let secs = max(0, Int(Date().timeIntervalSince(lastActivityAt)))
-        let rel: String
-        if secs < 60 { rel = "just now" }
-        else if secs < 3600 { rel = "\(secs / 60)m ago" }
-        else if secs < 86400 { rel = "\(secs / 3600)h ago" }
-        else { rel = "\(secs / 86400)d ago" }
-        return "\(clipCount) \(noun) · Last \(lastActivityVerb) \(rel)"
+        return "\(clipCount) \(noun) · Last \(lastActivityVerb) \(RelativeTimeFormatter.short(from: lastActivityAt))"
     }
 
     func refreshStats() {
@@ -56,17 +50,19 @@ final class AppController: ObservableObject {
         }
     }
 
-    var currentVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
+    func togglePasteStack() {
+        pasteStack.toggleActive()
+        shelfViewModel.isPasteStackActive = pasteStack.isActive
     }
 
     func checkForUpdates(allowAutoInstall: Bool = false) async {
         isCheckingForUpdates = true
         updateStatus = "Checking for updates…"
         defer { isCheckingForUpdates = false }
+        let version = BuildInfo.version
         do {
             let latest = try await UpdateChecker.fetchLatestRelease()
-            if UpdateChecker.isNewer(latest.version, than: currentVersion) {
+            if UpdateChecker.isNewer(latest.version, than: version) {
                 availableUpdate = latest
                 updateStatus = "Update \(latest.version) available"
                 let autoEnabled = UserDefaults.standard.object(forKey: "autoInstallUpdates") as? Bool ?? true
@@ -76,7 +72,7 @@ final class AppController: ObservableObject {
                 }
             } else {
                 availableUpdate = nil
-                updateStatus = "Up to date (\(currentVersion))"
+                updateStatus = "Up to date (\(version))"
             }
         } catch {
             updateStatus = "Update check failed"
@@ -97,8 +93,24 @@ final class AppController: ObservableObject {
         }
     }
 
+    private static func openStoreOrAbort() -> ClipboardStore {
+        if let store = try? ClipboardStore() { return store }
+        let fallback = FileManager.default.temporaryDirectory.appendingPathComponent("PasteDeckFallback", isDirectory: true)
+        do {
+            return try ClipboardStore(directory: fallback)
+        } catch {
+            let alert = NSAlert()
+            alert.alertStyle = .critical
+            alert.messageText = "PasteDeck could not open its clipboard database"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+            NSApplication.shared.terminate(nil)
+            fatalError("Failed to initialize ClipboardStore: \(error)")
+        }
+    }
+
     init() {
-        let store = (try? ClipboardStore()) ?? (try! ClipboardStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("WaitPasteFallback")))
+        let store = Self.openStoreOrAbort()
         self.store = store
         self.monitor = ClipboardMonitor(store: store)
         self.pasteService = PasteService(store: store, monitor: monitor)
@@ -124,9 +136,7 @@ final class AppController: ObservableObject {
             self?.shelfPanel.hide()
         }
         self.shelfViewModel.onTogglePasteStack = { [weak self] in
-            guard let self else { return }
-            self.pasteStack.toggleActive()
-            self.shelfViewModel.isPasteStackActive = self.pasteStack.isActive
+            self?.togglePasteStack()
         }
         self.shelfViewModel.onOpenPreferences = { [weak self] in
             self?.shelfPanel.hide()
@@ -179,37 +189,29 @@ final class AppController: ObservableObject {
 }
 
 @main
-struct WaitPasteApp: App {
+struct PasteDeckApp: App {
     @StateObject private var controller = AppController()
     @AppStorage("menuBarIcon") private var menuBarIcon = "menubar-glass-stack"
 
-    private var menuBarNSImage: NSImage? {
-        guard menuBarIcon != "sf-clipboard",
-              let url = Bundle.main.url(forResource: menuBarIcon, withExtension: "png", subdirectory: "MenuBarIcons")
-                ?? Bundle.main.url(forResource: menuBarIcon, withExtension: "png"),
-              let img = NSImage(contentsOf: url) else {
-            return nil
+    private static func tintedImage(_ img: NSImage, color: NSColor) -> NSImage {
+        let tinted = NSImage(size: img.size, flipped: false) { rect in
+            img.draw(in: rect)
+            color.set()
+            rect.fill(using: .sourceAtop)
+            return true
         }
+        tinted.isTemplate = false
+        return tinted
+    }
+
+    private var menuBarNSImage: NSImage? {
+        guard let img = MenuBarIconLoader.load(named: menuBarIcon) else { return nil }
         img.size = NSSize(width: 18, height: 18)
         if controller.isCheckingForUpdates {
-            let tinted = NSImage(size: img.size, flipped: false) { rect in
-                img.draw(in: rect)
-                NSColor(red: 0.30, green: 0.68, blue: 1.0, alpha: 1.0).set()
-                rect.fill(using: .sourceAtop)
-                return true
-            }
-            tinted.isTemplate = false
-            return tinted
+            return Self.tintedImage(img, color: NSColor(red: 0.30, green: 0.68, blue: 1.0, alpha: 1.0))
         }
         if controller.availableUpdate != nil {
-            let tinted = NSImage(size: img.size, flipped: false) { rect in
-                img.draw(in: rect)
-                NSColor(red: 0.22, green: 0.92, blue: 0.68, alpha: 1.0).set()
-                rect.fill(using: .sourceAtop)
-                return true
-            }
-            tinted.isTemplate = false
-            return tinted
+            return Self.tintedImage(img, color: NSColor(red: 0.22, green: 0.92, blue: 0.68, alpha: 1.0))
         }
         img.isTemplate = true
         return img
@@ -227,7 +229,7 @@ struct WaitPasteApp: App {
             .keyboardShortcut("v", modifiers: [.command, .shift])
 
             Button(controller.pasteStack.isActive ? "Close Paste Stack" : "Start Paste Stack") {
-                controller.pasteStack.toggleActive()
+                controller.togglePasteStack()
             }
 
             Divider()

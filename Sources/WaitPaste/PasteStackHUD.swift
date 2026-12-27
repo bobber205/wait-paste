@@ -27,15 +27,6 @@ public final class PasteStackController: ObservableObject {
         showHUD()
     }
 
-    public func loadGroup(_ items: [ClipItem]) {
-        stack.clear()
-        stack.order = .fifo
-        stack.enqueueAll(items)
-        isActive = true
-        isPaused = false
-        showHUD()
-    }
-
     public func pasteNext() {
         guard let next = stack.popNext() else { return }
         onPasteItem?(next)
@@ -59,7 +50,7 @@ public final class PasteStackController: ObservableObject {
     }
 
     public func showHUD() {
-        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens.first
+        let screen = NSScreen.underMouse()
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
         let width: CGFloat = 280
         let height: CGFloat = 320

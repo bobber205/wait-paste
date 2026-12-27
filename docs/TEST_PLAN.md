@@ -1,4 +1,4 @@
-# WaitPaste — Real-World Test Plan
+# PasteDeck — Real-World Test Plan
 
 Unit tests (`swift test`) verify core logic in isolation, but a macOS clipboard manager needs **real end-to-end testing** against the live pasteboard, WindowServer, Accessibility API, Vision OCR, and real apps like Slack and Safari.
 
@@ -14,7 +14,7 @@ Run against a temporary SQLite store + real `NSPasteboard` / Vision / `WaitPaste
    - Trigger `screencapture -c -R 0,0,400,300` (real macOS clipboard screenshot) → verify `kind == "screenshot"` and PNG blob exists in `blobs/`.
    - Write `org.nspasteboard.ConcealedType` → verify `PrivacyFilter` ignores it (0 rows added).
 3. **Real Vision OCR**:
-   - Capture a screenshot of a window containing known text (e.g., `"WAITPASTE_OCR_TEST_99"`) → wait 2s → query `items_fts MATCH 'WAITPASTE_OCR_TEST_99'` and verify the screenshot row is returned.
+   - Capture a screenshot of a window containing known text (e.g., `"PASTEDECK_OCR_TEST_99"`) → wait 2s → query `items_fts MATCH 'PASTEDECK_OCR_TEST_99'` and verify the screenshot row is returned.
 
 ## 2. Interactive UX & App-Integration Checklist
 1. **Global Hotkey (`⇧⌘V`)**:

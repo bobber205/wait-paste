@@ -43,10 +43,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>WaitPaste</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.41</string>
-<key>CFBundleVersion</key><string>42</string>
-<key>WaitPasteGitSHA</key><string>${GIT_SHA}</string>
-<key>WaitPasteBuildDate</key><string>${BUILD_DATE}</string>
+<key>CFBundleShortVersionString</key><string>0.1.42</string>
+<key>CFBundleVersion</key><string>43</string>
+<key>PasteDeckGitSHA</key><string>${GIT_SHA}</string>
+<key>PasteDeckBuildDate</key><string>${BUILD_DATE}</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>

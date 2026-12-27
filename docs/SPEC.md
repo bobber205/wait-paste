@@ -1,7 +1,7 @@
-# WaitPaste — Product & Technical Specification
+# PasteDeck — Product & Technical Specification
 
 ## 1. Vision
-**WaitPaste** is a native macOS clipboard manager inspired by [Paste](https://pasteapp.io), rebuilt to be **snappier, cleaner, subscription-free, and genuinely better for power users and developers**.
+**PasteDeck** is a native macOS clipboard manager inspired by [Paste](https://pasteapp.io), rebuilt to be **snappier, cleaner, subscription-free, and genuinely better for power users and developers**.
 
 Where Paste shines:
 - Visual bottom-edge card shelf instead of a cramped text dropdown.
@@ -10,7 +10,7 @@ Where Paste shines:
 - Fast keyboard-first navigation (`⇧⌘V`, arrows, `Return`, `⌘1–9`, Spacebar Quick Look).
 - Privacy exclusions for password managers.
 
-Where **WaitPaste** makes it noticeably nicer:
+Where **PasteDeck** makes it noticeably nicer:
 1. **Zero subscription, zero telemetry, local-first SQLite**: Everything lives in a fast local SQLite + FTS5 database (`~/Library/Application Support/WaitPaste/`) with optional encrypted export/sync later — never gated behind a subscription.
 2. **Instant-open, butter-smooth native UI**: Built in Swift / SwiftUI + AppKit (`NSPanel` floating over full-screen spaces without stealing focus until needed), targeting `< 30 ms` open latency.
 3. **Smarter Paste Actions (Transform on Paste)**:
@@ -41,10 +41,10 @@ Where **WaitPaste** makes it noticeably nicer:
 
 | App Icon | Bottom Card Shelf |
 | :---: | :---: |
-| <img src="assets/icon.png" alt="WaitPaste App Icon" width="140"> | ![WaitPaste Shelf Mockup](assets/mockup-shelf.png) |
+| <img src="assets/icon.png" alt="PasteDeck App Icon" width="140"> | ![PasteDeck Shelf Mockup](assets/mockup-shelf.png) |
 
 #### Paste Stack HUD
-![WaitPaste Paste Stack HUD Mockup](assets/mockup-paste-stack.png)
+![PasteDeck Paste Stack HUD Mockup](assets/mockup-paste-stack.png)
 
 ### 2.1 The Shelf (`NSPanel`)
 - **Invocation**: Global hotkey (default `⇧⌘V`, customizable) or menu bar icon click.
@@ -85,7 +85,7 @@ Where **WaitPaste** makes it noticeably nicer:
 ### 2.4 Keyboard Shortcuts
 | Shortcut | Action |
 |---|---|
-| `⇧⌘V` | Toggle WaitPaste shelf (customizable) |
+| `⇧⌘V` | Toggle PasteDeck shelf (customizable) |
 | `←` / `→` | Move selection across cards |
 | `Return` | Paste selected item into the previously active app |
 | `⇧Return` | Paste as plain text |

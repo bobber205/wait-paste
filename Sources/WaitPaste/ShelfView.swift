@@ -36,9 +36,7 @@ struct ShelfView: View {
 
     private var brandGlyph: some View {
         Group {
-            if let url = Bundle.main.url(forResource: "menubar-glass-stack", withExtension: "png", subdirectory: "MenuBarIcons")
-                ?? Bundle.main.url(forResource: "menubar-glass-stack", withExtension: "png"),
-               let img = NSImage(contentsOf: url) {
+            if let img = MenuBarIconLoader.load(named: "menubar-glass-stack") {
                 Image(nsImage: img)
                     .resizable()
                     .renderingMode(.template)
@@ -67,7 +65,7 @@ struct ShelfView: View {
         .padding(.vertical, 9)
         .background(
             ZStack {
-                VisualEffectBackdrop()
+                VisualEffectView(material: .hudWindow)
                 Color(red: 0.11, green: 0.13, blue: 0.16).opacity(0.88)
             }
         )
@@ -92,7 +90,7 @@ struct ShelfView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             ZStack {
-                VisualEffectBackdrop()
+                VisualEffectView(material: .hudWindow)
                 Color(red: 0.11, green: 0.13, blue: 0.16).opacity(0.86)
             }
         )
@@ -458,9 +456,17 @@ private final class CardDragNSView: NSView, NSDraggingSource {
         onDragEnd?()
     }
 
+    private static func textPasteboardItem(_ text: String, extra: ((NSPasteboardItem) -> Void)? = nil) -> NSPasteboardItem {
+        let pbItem = NSPasteboardItem()
+        pbItem.setString(text, forType: .string)
+        extra?(pbItem)
+        return pbItem
+    }
+
     private func makeDraggingItems(for item: ClipItem, store: ClipboardStore) -> [NSDraggingItem] {
         let previewFrame = NSRect(x: bounds.midX - 60, y: bounds.midY - 38, width: 120, height: 76)
         let pbWriter: NSPasteboardWriting
+        let fallbackText = item.plainText ?? item.title ?? ""
 
         if item.kind == .file, let paths = item.plainText {
             let first = paths.split(separator: "\n").first.map(String.init) ?? paths
@@ -489,33 +495,16 @@ private final class CardDragNSView: NSView, NSDraggingSource {
                 }
                 return [di]
             } else if item.blobUTI == "public.html" {
-                let pbItem = NSPasteboardItem()
-                if let text = item.plainText {
-                    pbItem.setString(text, forType: .string)
-                }
-                pbItem.setData(data, forType: .html)
-                pbWriter = pbItem
+                pbWriter = Self.textPasteboardItem(fallbackText) { $0.setData(data, forType: .html) }
             } else if item.blobUTI == "public.rtf" {
-                let pbItem = NSPasteboardItem()
-                if let text = item.plainText {
-                    pbItem.setString(text, forType: .string)
-                }
-                pbItem.setData(data, forType: .rtf)
-                pbWriter = pbItem
+                pbWriter = Self.textPasteboardItem(fallbackText) { $0.setData(data, forType: .rtf) }
             } else {
-                let pbItem = NSPasteboardItem()
-                pbItem.setString(item.plainText ?? item.title ?? "", forType: .string)
-                pbWriter = pbItem
+                pbWriter = Self.textPasteboardItem(fallbackText)
             }
         } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
-            let pbItem = NSPasteboardItem()
-            pbItem.setString(raw, forType: .string)
-            pbItem.setString(url.absoluteString, forType: .URL)
-            pbWriter = pbItem
+            pbWriter = Self.textPasteboardItem(raw) { $0.setString(url.absoluteString, forType: .URL) }
         } else {
-            let pbItem = NSPasteboardItem()
-            pbItem.setString(item.plainText ?? item.title ?? "", forType: .string)
-            pbWriter = pbItem
+            pbWriter = Self.textPasteboardItem(fallbackText)
         }
 
         let di = NSDraggingItem(pasteboardWriter: pbWriter)
@@ -552,17 +541,6 @@ private final class CardDragNSView: NSView, NSDraggingSource {
     }
 }
 
-private struct VisualEffectBackdrop: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        return view
-    }
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
-}
-
 @MainActor
 private enum AppIconCache {
     private static var cache: [String: NSImage] = [:]
@@ -595,16 +573,6 @@ private struct ClipCardView: View {
         AppIconCache.icon(forBundleID: item.sourceAppBundleID)
     }
 
-    private static func shortRelativeTime(_ date: Date) -> String {
-        let secs = max(0, Int(Date().timeIntervalSince(date)))
-        if secs < 60 { return "just now" }
-        let mins = secs / 60
-        if mins < 60 { return "\(mins)m ago" }
-        let hours = mins / 60
-        if hours < 24 { return "\(hours)h ago" }
-        return "\(hours / 24)d ago"
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Clean dark header: [App Icon] Name · 2m ago
@@ -625,7 +593,7 @@ private struct ClipCardView: View {
                     .lineLimit(1)
                 Text("·")
                     .foregroundStyle(.white.opacity(0.4))
-                Text(Self.shortRelativeTime(item.updatedAt))
+                Text(RelativeTimeFormatter.short(from: item.updatedAt))
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.5))
                     .lineLimit(1)

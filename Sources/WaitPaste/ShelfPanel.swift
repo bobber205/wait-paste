@@ -11,7 +11,13 @@ public final class ShelfPanelController {
     private var localMouseUpMonitor: Any?
     private var localKeyMonitor: Any?
     private var localScrollMonitor: Any?
+    private weak var cachedHorizontalScrollView: NSScrollView?
     public private(set) var previousApp: NSRunningApplication?
+
+    private var currentShelfEdge: ShelfEdge {
+        let raw = UserDefaults.standard.string(forKey: "shelfEdge") ?? ShelfEdge.bottom.rawValue
+        return ShelfEdge(rawValue: raw) ?? .bottom
+    }
 
     public var isVisible: Bool {
         panel?.isVisible ?? false
@@ -71,10 +77,9 @@ public final class ShelfPanelController {
         viewModel.reload()
         panel?.ignoresMouseEvents = false
 
-        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens.first
+        let screen = NSScreen.underMouse()
         let visibleFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
-        let edgeRaw = UserDefaults.standard.string(forKey: "shelfEdge") ?? ShelfEdge.bottom.rawValue
-        let edge = ShelfEdge(rawValue: edgeRaw) ?? .bottom
+        let edge = currentShelfEdge
         let margin: CGFloat = 14
         let shelfThickness: CGFloat = 326
         let sideWidth: CGFloat = 350
@@ -112,6 +117,7 @@ public final class ShelfPanelController {
         }
 
         panel?.setFrame(frame, display: true)
+        cachedHorizontalScrollView = nil
         panel?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         installMonitors()
@@ -158,18 +164,27 @@ public final class ShelfPanelController {
     }
 
     private func handleScrollWheel(_ event: NSEvent) -> Bool {
-        let edgeRaw = UserDefaults.standard.string(forKey: "shelfEdge") ?? ShelfEdge.bottom.rawValue
-        let edge = ShelfEdge(rawValue: edgeRaw) ?? .bottom
+        let edge = currentShelfEdge
         guard edge == .bottom || edge == .top else { return false }
 
         let dy = event.scrollingDeltaY
         let dx = event.scrollingDeltaX
-        guard abs(dy) > abs(dx), dy != 0,
-              let root = panel?.contentView,
-              let scrollView = Self.findHorizontalScrollView(in: root),
-              let docView = scrollView.documentView else {
+        guard abs(dy) > abs(dx), dy != 0 else { return false }
+
+        let scrollView: NSScrollView
+        if let cached = cachedHorizontalScrollView,
+           cached.window != nil,
+           let doc = cached.documentView,
+           doc.bounds.width > cached.contentView.bounds.width {
+            scrollView = cached
+        } else if let root = panel?.contentView,
+                  let found = Self.findHorizontalScrollView(in: root) {
+            cachedHorizontalScrollView = found
+            scrollView = found
+        } else {
             return false
         }
+        guard let docView = scrollView.documentView else { return false }
 
         let clipView = scrollView.contentView
         let step: CGFloat = event.hasPreciseScrollingDeltas ? dy * 1.4 : dy * 28.0

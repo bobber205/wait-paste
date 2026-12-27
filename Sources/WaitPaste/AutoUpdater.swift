@@ -9,7 +9,7 @@ public enum AutoUpdater {
         }
 
         let dmgPath = FileManager.default.temporaryDirectory
-            .appendingPathComponent("WaitPaste-update-\(UUID().uuidString).dmg")
+            .appendingPathComponent("PasteDeck-update-\(UUID().uuidString).dmg")
         try FileManager.default.moveItem(at: tempFile, to: dmgPath)
 
         let targetApp: String
@@ -26,7 +26,7 @@ public enum AutoUpdater {
         DMG="$1"
         TARGET="$2"
         OLD_PID="$3"
-        MNT="$(mktemp -d /tmp/waitpaste-update-XXXXXX)"
+        MNT="$(mktemp -d /tmp/pastedeck-update-XXXXXX)"
         hdiutil attach -nobrowse -quiet -mountpoint "$MNT" "$DMG"
         while kill -0 "$OLD_PID" 2>/dev/null; do sleep 0.2; done
         rm -rf "$TARGET"
@@ -37,7 +37,7 @@ public enum AutoUpdater {
         """
 
         let scriptPath = FileManager.default.temporaryDirectory
-            .appendingPathComponent("waitpaste-updater-\(UUID().uuidString).sh")
+            .appendingPathComponent("pastedeck-updater-\(UUID().uuidString).sh")
         try script.write(to: scriptPath, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptPath.path)
 
