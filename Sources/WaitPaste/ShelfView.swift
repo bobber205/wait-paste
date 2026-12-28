@@ -388,8 +388,7 @@ private final class CardDragNSView: NSView, NSDraggingSource {
     private var onDragBegin: (() -> Void)?
     private var onDragEnd: (() -> Void)?
     private var mouseDownEvent: NSEvent?
-    private var mouseDownPoint: NSPoint = .zero
-    private var didStartDrag = false
+    private var pointerState = CardPointerState()
 
     func update(
         item: ClipItem,
@@ -410,17 +409,25 @@ private final class CardDragNSView: NSView, NSDraggingSource {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
         mouseDownEvent = event
-        mouseDownPoint = convert(event.locationInWindow, from: nil)
-        didStartDrag = false
+        let action = pointerState.mouseDown(
+            x: point.x,
+            y: point.y,
+            timestamp: event.timestamp,
+            clickCount: event.clickCount,
+            doubleClickInterval: NSEvent.doubleClickInterval,
+            shiftPressed: event.modifierFlags.contains(.shift)
+        )
+        if case .paste(let plainTextOnly) = action {
+            onDoubleClick?(plainTextOnly)
+        }
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard !didStartDrag, let item, let store, let downEvent = mouseDownEvent else { return }
+        guard let item, let store, let downEvent = mouseDownEvent else { return }
         let cur = convert(event.locationInWindow, from: nil)
-        let dist = hypot(cur.x - mouseDownPoint.x, cur.y - mouseDownPoint.y)
-        guard dist > 4 else { return }
-        didStartDrag = true
+        guard pointerState.mouseDragged(x: cur.x, y: cur.y) == .beginDrag else { return }
 
         let draggingItems = makeDraggingItems(for: item, store: store)
         guard !draggingItems.isEmpty else { return }
@@ -428,15 +435,10 @@ private final class CardDragNSView: NSView, NSDraggingSource {
     }
 
     override func mouseUp(with event: NSEvent) {
-        if !didStartDrag {
-            if event.clickCount >= 2 {
-                onDoubleClick?(event.modifierFlags.contains(.shift))
-            } else {
-                onClick?()
-            }
+        if pointerState.mouseUp() == .select {
+            onClick?()
         }
         mouseDownEvent = nil
-        didStartDrag = false
     }
 
     // Pass right-clicks through so SwiftUI .contextMenu still opens
