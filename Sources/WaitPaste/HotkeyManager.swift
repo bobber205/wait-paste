@@ -38,7 +38,7 @@ public final class HotkeyManager {
             { _, _, userData -> OSStatus in
                 guard let userData else { return noErr }
                 let manager = Unmanaged<HotkeyManager>.fromOpaque(userData).takeUnretainedValue()
-                Task { @MainActor in
+                MainActor.assumeIsolated {
                     manager.handler()
                 }
                 return noErr

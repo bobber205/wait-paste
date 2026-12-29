@@ -83,12 +83,12 @@ public final class ShelfViewModel: ObservableObject {
     public func prepareForShow(now: Date = Date()) {
         if idlePolicy.shouldResetOnShow(at: now) {
             isBatchUpdating = true
-            searchQuery = ""
-            activeKind = nil
-            activePinboardID = nil
-            sortMode = .recent
+            if !searchQuery.isEmpty { searchQuery = "" }
+            if activeKind != nil { activeKind = nil }
+            if activePinboardID != nil { activePinboardID = nil }
+            if sortMode != .recent { sortMode = .recent }
             isBatchUpdating = false
-            selectedIndex = 0
+            if selectedIndex != 0 { selectedIndex = 0 }
             reload()
             scrollToSelectionToken += 1
         } else {
@@ -97,9 +97,12 @@ public final class ShelfViewModel: ObservableObject {
     }
 
     public func reload() {
-        items = (try? store.fetch(pinboardID: activePinboardID, kind: activeKind, query: searchQuery, sort: sortMode, limit: 100)) ?? []
+        let fetched = (try? store.fetch(pinboardID: activePinboardID, kind: activeKind, query: searchQuery, sort: sortMode, limit: 100)) ?? []
+        if items != fetched {
+            items = fetched
+        }
         if items.isEmpty {
-            selectedIndex = 0
+            if selectedIndex != 0 { selectedIndex = 0 }
         } else if selectedIndex >= items.count {
             selectedIndex = items.count - 1
         }
@@ -243,31 +246,66 @@ public final class ShelfViewModel: ObservableObject {
         return cache
     }()
 
-    /// Downsampled thumbnail for shelf cards (~20–50× less RAM than full-res Retina PNGs).
-    public func imagePreview(for item: ClipItem) -> NSImage? {
+    /// Fast O(1) cache lookup on the main thread (never blocks on disk or PNG decoding).
+    public func cachedImagePreview(for item: ClipItem) -> NSImage? {
+        guard item.blobUTI == "public.png" || item.blobUTI == "public.tiff",
+              let hash = item.blobHash else { return nil }
+        return imageCache.object(forKey: hash as NSString)
+    }
+
+    /// Asynchronously decodes and caches a downsampled thumbnail off the main thread.
+    public func loadImagePreview(for item: ClipItem) async -> NSImage? {
         guard item.blobUTI == "public.png" || item.blobUTI == "public.tiff",
               let hash = item.blobHash else { return nil }
         let key = hash as NSString
         if let cached = imageCache.object(forKey: key) {
             return cached
         }
-        guard let data = try? store.blobs.read(hash),
-              let source = CGImageSourceCreateWithData(data as CFData, nil) else {
-            return nil
-        }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: 640
-        ]
-        guard let cgThumb = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
-            return nil
-        }
+        let blobs = store.blobs
+        let decoded: (CGImage, Int)? = await Task.detached(priority: .userInitiated) {
+            guard let data = try? blobs.read(hash),
+                  let source = CGImageSourceCreateWithData(data as CFData, nil) else {
+                return nil
+            }
+            let options: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceShouldCacheImmediately: true,
+                kCGImageSourceThumbnailMaxPixelSize: 520
+            ]
+            guard let cgThumb = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+                return nil
+            }
+            let cost = cgThumb.bytesPerRow * cgThumb.height
+            return (cgThumb, cost)
+        }.value
+
+        guard let (cgThumb, cost) = decoded else { return nil }
         let thumb = NSImage(cgImage: cgThumb, size: NSSize(width: cgThumb.width, height: cgThumb.height))
-        let cost = cgThumb.bytesPerRow * cgThumb.height
         imageCache.setObject(thumb, forKey: key, cost: cost)
         return thumb
+    }
+
+    /// Pre-warms decoded thumbnails for the top `count` visible items in the background.
+    public func prewarmThumbnails(count: Int = 12) {
+        let targets = Array(items.prefix(count)).filter {
+            ($0.blobUTI == "public.png" || $0.blobUTI == "public.tiff") && $0.blobHash != nil
+        }
+        guard !targets.isEmpty else { return }
+        Task(priority: .utility) { [weak self] in
+            guard let self else { return }
+            for item in targets {
+                _ = await self.loadImagePreview(for: item)
+            }
+        }
+    }
+
+    /// Pre-warms a single newly captured image item in the background.
+    public func prewarmThumbnail(for item: ClipItem) {
+        guard (item.blobUTI == "public.png" || item.blobUTI == "public.tiff"), item.blobHash != nil else { return }
+        Task(priority: .utility) { [weak self] in
+            _ = await self?.loadImagePreview(for: item)
+        }
     }
 
     /// Full-resolution image loaded on demand only for Quick Look.

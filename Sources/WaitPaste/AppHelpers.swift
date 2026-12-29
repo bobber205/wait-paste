@@ -31,14 +31,21 @@ struct VisualEffectView: NSViewRepresentable {
     }
 }
 
+@MainActor
 enum MenuBarIconLoader {
+    private static var cache: [String: NSImage] = [:]
+
     static func load(named id: String) -> NSImage? {
-        guard id != "sf-clipboard",
-              let url = Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "MenuBarIcons")
+        guard id != "sf-clipboard" else { return nil }
+        if let cached = cache[id] {
+            return cached
+        }
+        guard let url = Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "MenuBarIcons")
                 ?? Bundle.main.url(forResource: id, withExtension: "png"),
               let img = NSImage(contentsOf: url) else {
             return nil
         }
+        cache[id] = img
         return img
     }
 }

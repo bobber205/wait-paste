@@ -158,6 +158,7 @@ final class AppController: ObservableObject {
             self?.lastActivityAt = Date()
             self?.lastActivityVerb = "copied"
             self?.refreshStats()
+            self?.shelfViewModel.prewarmThumbnail(for: item)
             if self?.shelfPanel.isVisible == true {
                 self?.shelfViewModel.reload()
             }
@@ -174,6 +175,12 @@ final class AppController: ObservableObject {
         let maxItems = UserDefaults.standard.object(forKey: "maxItems") as? Int ?? 1000
         try? store.prune(maxItems: maxItems, maxAgeDays: retentionDays)
         self.clipCount = (try? store.itemCount()) ?? 0
+
+        // Pre-warm panel hierarchy and top thumbnails off the main thread so the first ⇧⌘V is instant
+        Task { @MainActor [weak self] in
+            self?.shelfViewModel.prewarmThumbnails(count: 12)
+            self?.shelfPanel.prewarm()
+        }
 
         // Check for updates shortly after launch, then once every hour
         Task { [weak self] in
@@ -205,7 +212,8 @@ struct PasteDeckApp: App {
     }
 
     private var menuBarNSImage: NSImage? {
-        guard let img = MenuBarIconLoader.load(named: menuBarIcon) else { return nil }
+        guard let loaded = MenuBarIconLoader.load(named: menuBarIcon),
+              let img = loaded.copy() as? NSImage else { return nil }
         img.size = NSSize(width: 18, height: 18)
         if controller.isCheckingForUpdates {
             return Self.tintedImage(img, color: NSColor(red: 0.30, green: 0.68, blue: 1.0, alpha: 1.0))

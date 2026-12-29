@@ -296,7 +296,8 @@ struct ShelfView: View {
                 item: item,
                 index: index,
                 isSelected: index == viewModel.selectedIndex,
-                image: viewModel.imagePreview(for: item),
+                cachedImage: viewModel.cachedImagePreview(for: item),
+                loadImage: { await viewModel.loadImagePreview(for: item) },
                 cardWidth: isVertical ? 314 : 266
             )
             .id(item.id)
@@ -566,8 +567,19 @@ private struct ClipCardView: View {
     let item: ClipItem
     let index: Int
     let isSelected: Bool
-    let image: NSImage?
+    let cachedImage: NSImage?
+    let loadImage: () async -> NSImage?
     let cardWidth: CGFloat
+
+    @State private var loadedImage: NSImage?
+
+    private var hasImageBlob: Bool {
+        (item.blobUTI == "public.png" || item.blobUTI == "public.tiff") && item.blobHash != nil
+    }
+
+    private var displayImage: NSImage? {
+        cachedImage ?? loadedImage
+    }
 
     private var headerTitle: String {
         if item.kind == .screenshot { return "Screenshot" }
@@ -614,13 +626,18 @@ private struct ClipCardView: View {
 
             // Edge-to-edge dark recessed content band
             Group {
-                if let image {
+                if hasImageBlob {
                     ZStack(alignment: .bottomTrailing) {
-                        Image(nsImage: image)
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: cardWidth, height: 134)
-                            .clipped()
+                        if let image = displayImage {
+                            Image(nsImage: image)
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: cardWidth, height: 134)
+                                .clipped()
+                        } else {
+                            Color(red: 0.12, green: 0.13, blue: 0.17)
+                                .frame(width: cardWidth, height: 134)
+                        }
                         if let ocr = item.ocrText, !ocr.isEmpty {
                             Text("OCR")
                                 .font(.system(size: 9, weight: .bold))
@@ -633,6 +650,11 @@ private struct ClipCardView: View {
                     }
                     .frame(width: cardWidth, height: 134)
                     .clipped()
+                    .task(id: item.blobHash) {
+                        if cachedImage == nil && loadedImage == nil {
+                            loadedImage = await loadImage()
+                        }
+                    }
                 } else if item.kind == .url, let raw = item.plainText, let url = URL(string: raw) {
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 5) {

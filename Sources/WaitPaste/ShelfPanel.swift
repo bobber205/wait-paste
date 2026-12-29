@@ -71,53 +71,66 @@ public final class ShelfPanelController {
         }
     }
 
-    public func show() {
-        previousApp = NSWorkspace.shared.frontmostApplication
-        viewModel.prepareForShow()
-        panel?.ignoresMouseEvents = false
-
+    private func computeFrame() -> NSRect {
         let screen = NSScreen.underMouse()
         let visibleFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
         let edge = currentShelfEdge
         let margin: CGFloat = 14
         let shelfThickness: CGFloat = 326
         let sideWidth: CGFloat = 350
-        let frame: NSRect
         switch edge {
         case .bottom:
-            frame = NSRect(x: visibleFrame.minX + margin, y: visibleFrame.minY + margin, width: visibleFrame.width - margin * 2, height: shelfThickness)
+            return NSRect(x: visibleFrame.minX + margin, y: visibleFrame.minY + margin, width: visibleFrame.width - margin * 2, height: shelfThickness)
         case .top:
-            frame = NSRect(x: visibleFrame.minX + margin, y: visibleFrame.maxY - shelfThickness - margin, width: visibleFrame.width - margin * 2, height: shelfThickness)
+            return NSRect(x: visibleFrame.minX + margin, y: visibleFrame.maxY - shelfThickness - margin, width: visibleFrame.width - margin * 2, height: shelfThickness)
         case .left:
-            frame = NSRect(x: visibleFrame.minX + margin, y: visibleFrame.minY + margin, width: sideWidth, height: visibleFrame.height - margin * 2)
+            return NSRect(x: visibleFrame.minX + margin, y: visibleFrame.minY + margin, width: sideWidth, height: visibleFrame.height - margin * 2)
         case .right:
-            frame = NSRect(x: visibleFrame.maxX - sideWidth - margin, y: visibleFrame.minY + margin, width: sideWidth, height: visibleFrame.height - margin * 2)
+            return NSRect(x: visibleFrame.maxX - sideWidth - margin, y: visibleFrame.minY + margin, width: sideWidth, height: visibleFrame.height - margin * 2)
         }
+    }
 
-        if panel == nil {
-            let p = KeyablePanel(
-                contentRect: frame,
-                styleMask: [.borderless, .nonactivatingPanel],
-                backing: .buffered,
-                defer: false
-            )
-            p.isFloatingPanel = true
-            p.level = .floating
-            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
-            p.isOpaque = false
-            p.backgroundColor = .clear
-            p.hasShadow = true
-            let hosting = NSHostingView(rootView: ShelfView(viewModel: viewModel))
-            hosting.sizingOptions = []
-            hosting.frame = NSRect(origin: .zero, size: frame.size)
-            hosting.autoresizingMask = [.width, .height]
-            p.contentView = hosting
-            self.panel = p
+    private func ensurePanel(frame: NSRect) -> KeyablePanel {
+        if let panel { return panel }
+        let p = KeyablePanel(
+            contentRect: frame,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        p.isFloatingPanel = true
+        p.level = .floating
+        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+        p.isOpaque = false
+        p.backgroundColor = .clear
+        p.hasShadow = true
+        let hosting = NSHostingView(rootView: ShelfView(viewModel: viewModel))
+        hosting.sizingOptions = []
+        hosting.frame = NSRect(origin: .zero, size: frame.size)
+        hosting.autoresizingMask = [.width, .height]
+        p.contentView = hosting
+        self.panel = p
+        return p
+    }
+
+    /// Pre-creates the panel and SwiftUI hosting hierarchy offscreen so the first ⇧⌘V is instant.
+    public func prewarm() {
+        _ = ensurePanel(frame: computeFrame())
+    }
+
+    public func show() {
+        previousApp = NSWorkspace.shared.frontmostApplication
+        viewModel.prepareForShow()
+
+        let frame = computeFrame()
+        let p = ensurePanel(frame: frame)
+        p.ignoresMouseEvents = false
+
+        if p.frame != frame {
+            p.setFrame(frame, display: true)
+            cachedHorizontalScrollView = nil
         }
-
-        panel?.setFrame(frame, display: true)
-        cachedHorizontalScrollView = nil
-        panel?.makeKeyAndOrderFront(nil)
+        p.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         installMonitors()
     }
