@@ -36,6 +36,7 @@ public final class ShelfViewModel: ObservableObject {
 
     public let store: ClipboardStore
     public let quickLook = QuickLookPanelController()
+    private var idlePolicy = ShelfIdlePolicy(timeout: 300)
     public var onPaste: ((ClipItem, Bool) -> Void)?
     public var onDismiss: (() -> Void)?
     public var onTogglePasteStack: (() -> Void)?
@@ -71,6 +72,28 @@ public final class ShelfViewModel: ObservableObject {
 
     public func reloadPinboards() {
         pinboards = (try? store.fetchPinboards()) ?? []
+    }
+
+    public func recordHide(now: Date = Date()) {
+        idlePolicy.recordHide(at: now)
+    }
+
+    /// Prepares the shelf when summoned: after 5 minutes idle, resets back to the start of Clipboard;
+    /// within 5 minutes, preserves current tab, filter, selection, and scroll position.
+    public func prepareForShow(now: Date = Date()) {
+        if idlePolicy.shouldResetOnShow(at: now) {
+            isBatchUpdating = true
+            searchQuery = ""
+            activeKind = nil
+            activePinboardID = nil
+            sortMode = .recent
+            isBatchUpdating = false
+            selectedIndex = 0
+            reload()
+            scrollToSelectionToken += 1
+        } else {
+            reload()
+        }
     }
 
     public func reload() {

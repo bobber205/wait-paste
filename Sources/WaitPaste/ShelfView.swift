@@ -278,7 +278,10 @@ struct ShelfView: View {
                     }
                     .onChange(of: viewModel.scrollToSelectionToken) { _ in
                         if viewModel.items.indices.contains(viewModel.selectedIndex) {
-                            proxy.scrollTo(viewModel.items[viewModel.selectedIndex].id, anchor: .center)
+                            let anchor: UnitPoint = viewModel.selectedIndex == 0
+                                ? (isVertical ? .top : .leading)
+                                : .center
+                            proxy.scrollTo(viewModel.items[viewModel.selectedIndex].id, anchor: anchor)
                         }
                     }
                 }

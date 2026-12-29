@@ -73,8 +73,7 @@ public final class ShelfPanelController {
 
     public func show() {
         previousApp = NSWorkspace.shared.frontmostApplication
-        viewModel.selectedIndex = 0
-        viewModel.reload()
+        viewModel.prepareForShow()
         panel?.ignoresMouseEvents = false
 
         let screen = NSScreen.underMouse()
@@ -128,6 +127,7 @@ public final class ShelfPanelController {
         removeDragEndMonitors()
         panel?.ignoresMouseEvents = false
         viewModel.endDrag()
+        viewModel.recordHide()
         panel?.orderOut(nil)
     }
 
